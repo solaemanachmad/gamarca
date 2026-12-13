@@ -90,6 +90,29 @@ def main_tests(rel, tmp):
         assert len([ln for ln in open(jl, encoding="utf-8") if ln.strip()]) == 2
 
     @test
+    def fresh_reruns_every_case_and_writes_audit_artifacts():
+        out = os.path.join(tmp, "fresh")
+        run(["--data", rel, "--out", out])
+        jl = os.path.join(out, "AIOPS_GAMA_core.jsonl")
+        lines = open(jl, encoding="utf-8").read().splitlines()
+        with open(jl, "w", encoding="utf-8") as f:
+            f.write(lines[0] + chr(10))
+        p = run(["--data", rel, "--out", out, "--fresh"])
+        assert "fresh:" in p.stdout, p.stdout[-400:]
+        assert len(answers(jl)) == 2
+        base = "AIOPS_GAMA_core"
+        for suffix in (".csv", ".jsonl", ".manifest.json", ".log", ".sha256", ".checkpoint.json", "_all.zip", "_all.zip.sha256"):
+            assert os.path.exists(os.path.join(out, base + suffix)), suffix
+        cp = json.load(open(os.path.join(out, base + ".checkpoint.json")))
+        assert cp["fresh"] is True and cp["n_completed"] == 2, cp
+        bad = os.path.join(ROOT, "results", "invalid_before_fix", "never_write")
+        p2 = run(["--data", rel, "--out", bad], check=False)
+        assert p2.returncode != 0 and "invalid_before_fix" in (p2.stdout + p2.stderr), (p2.stdout, p2.stderr)
+        p3 = run(["--data", rel, "--out", os.path.join(tmp, "count"), "--expect-total-cases", "3"], check=False)
+        assert p3.returncode != 0 and "expected 3 cases" in (p3.stdout + p3.stderr)
+
+
+    @test
     def an_errored_case_writes_no_answer_and_is_retried():
         import scripts.aiops2025_run as R
         bad = {"uuid": "zzzz", "description": "", "start": None, "end": None}

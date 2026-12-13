@@ -135,11 +135,82 @@ def zip_outputs(directory: str, zip_name: str, roots: list) -> str:
     with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as z:
         for root in roots:
             for f in sorted(os.listdir(root)):
-                if f.endswith((".jsonl", ".csv", ".manifest.json")) and not f.endswith("_scored.csv"):
+                if f.endswith((".jsonl", ".csv", ".manifest.json", ".log", ".sha256", ".checkpoint.json")) and not f.endswith("_scored.csv"):
                     z.write(os.path.join(root, f), os.path.relpath(os.path.join(root, f), directory))
     os.replace(tmp, path)
     return path
 
+
+class _Tee:
+    def __init__(self, fh, stream):
+        self.fh = fh
+        self.stream = stream
+
+    def write(self, text):
+        self.stream.write(text)
+        self.fh.write(text)
+        return len(text)
+
+    def flush(self):
+        self.stream.flush()
+        self.fh.flush()
+
+    def isatty(self):
+        return False
+
+
+def _start_log(path, mode="a"):
+    fh = open(path, mode, encoding="utf-8", buffering=1)
+    return _Tee(fh, sys.stdout), _Tee(fh, sys.stderr), fh
+
+
+def _stop_log(out, err, fh):
+    out.flush()
+    err.flush()
+    sys.stdout, sys.stderr = out.stream, err.stream
+    fh.close()
+
+
+def _assert_safe_output(out):
+    repo = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    invalid = os.path.realpath(os.path.join(repo, "results", "invalid_before_fix"))
+    target = os.path.realpath(out)
+    if target == invalid or os.path.commonpath([target, invalid]) == invalid:
+        raise SystemExit(f"refusing to write to {out!r}: results/invalid_before_fix is never reusable")
+
+
+def _sha256_file(path):
+    import hashlib
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def write_sha(out, sha_name, files):
+    lines = []
+    for rel in files:
+        path = os.path.join(out, rel)
+        if os.path.exists(path):
+            lines.append(f"{_sha256_file(path)}  {rel}")
+    path = os.path.join(out, sha_name)
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(chr(10).join(lines) + (chr(10) if lines else ""))
+    return path
+
+
+def write_checkpoint(out, name, manifest, completed, n_selected, last_case_id, t0):
+    path = os.path.join(out, f"{name}.checkpoint.json")
+    obj = {"name": name, "shard": manifest.get("shard"), "fresh": manifest.get("fresh"),
+           "n_selected": n_selected, "n_completed": len(completed), "completed": sorted(completed),
+           "last_case_id": last_case_id, "elapsed_s": round(time.time() - t0, 1),
+           "updated": time.strftime("%Y-%m-%dT%H:%M:%S%z")}
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(obj, f, indent=1)
+    os.replace(tmp, path)
+    return path
 
 _REL = None                                            # the release index, built once per process (os.walk of the whole release is slow)
 
@@ -220,8 +291,11 @@ def main():
     ap.add_argument("--check", action="store_true", help="label-free adapter / signal checks only (no diagnosis)")
     ap.add_argument("--dump-diagnostic", action="store_true", help="save separate <name>_diagnostic.csv with internal stats")
     ap.add_argument("--name", default=None)
+    ap.add_argument("--fresh", action="store_true", help="ignore existing outputs in --out and run every selected case from scratch")
+    ap.add_argument("--expect-total-cases", type=int, default=None, help="fail unless the release contains exactly N cases before sharding")
     a = ap.parse_args()
     assert PROFILE == "aiops2025", "DATASET_PROFILE must be aiops2025 before the core is imported"
+    _assert_safe_output(a.out)
     os.makedirs(a.out, exist_ok=True)
     rel = Release(a.data)
     specs = rel.cases()
@@ -232,6 +306,9 @@ def main():
         want = set(a.cases.split(","))
         specs = [s for s in specs if s["uuid"] in want]
     specs = sorted(specs, key=lambda s: (s["start"], s["uuid"]))     # order and partition do not change any result (cases are independent)
+    n_total = len(specs)
+    if a.expect_total_cases is not None and n_total != a.expect_total_cases:
+        raise SystemExit(f"expected {a.expect_total_cases} cases in the release, found {n_total} at {a.data!r}")
     if a.shard:
         k, n = (int(x) for x in a.shard.split("/"))
         assert 0 <= k < n, "--shard k/n needs 0 <= k < n"
@@ -251,89 +328,131 @@ def main():
     tag = tag.replace(",", "_").replace("-", "no")
     name = a.name or ("AIOPS_CHECK" if a.check else f"AIOPS_{a.arm.upper()}" + (f"_{tag}" if tag else "")
                       + (f"_{MODEL}" if needs_llm else "")) + (f"_shard{a.shard.replace('/', 'of')}" if a.shard else "")
-    print(f"commit {commit} | profile {PROFILE} | arm {a.arm} | modules {m.spec()} | model {MODEL if needs_llm else '-'} | "
-          f"{len(specs)} cases | output {name}", flush=True)
-    manifest = {"commit": commit, "profile": PROFILE, "arm": a.arm, "modules": m.spec(), "model": MODEL if needs_llm else None,
-                "model_env": MODEL_ENV if needs_llm else None, "cases": [s["uuid"] for s in specs], "shard": a.shard,
-                "check": a.check, "python": platform.python_version(), "cpu_count": os.cpu_count(),
-                "history_mask": os.environ.get("AIOPS_HISTORY_MASK", "none"), "started": time.strftime("%Y-%m-%dT%H:%M:%S%z")}
-    if a.workers > 1:
-        return supervise(a, name)
-    global _REL
-    _REL = rel
-    rows, checks, t_all = [], [], time.time()
-    jl = None
-    p_csv = os.path.join(a.out, f"{name}.csv")
-    p_jl = os.path.join(a.out, f"{name}.jsonl")
-    if not a.check:                                       # resume: a case is done when its csv row has no error and its answer exists
-        done = set()
-        if os.path.exists(p_csv):
+    _log_path = os.path.join(a.out, f"{name}.log")
+    if a.fresh:
+        stale = [os.path.join(a.out, f"{name}.csv"), os.path.join(a.out, f"{name}.jsonl"),
+                 os.path.join(a.out, f"{name}.manifest.json"), os.path.join(a.out, f"{name}.checkpoint.json"),
+                 os.path.join(a.out, f"{name}.sha256"), os.path.join(a.out, f"{name}.log"),
+                 os.path.join(a.out, f"{name}_all.zip"), os.path.join(a.out, f"{name}_all.zip.sha256")]
+        for path in stale:
             try:
-                old = pd.read_csv(p_csv)
-                ok = old[old["error"].isna()] if "error" in old.columns else old
-                rows = ok.drop_duplicates("case_id", keep="last").to_dict("records")
-                done = {str(r["case_id"]) for r in rows}
-            except Exception:
-                rows, done = [], set()
-        kept = {}
-        if os.path.exists(p_jl):
-            for ln in open(p_jl, encoding="utf-8"):
+                os.remove(path)
+            except FileNotFoundError:
+                pass
+    _TEE_OUT, _TEE_ERR, _LOG_FH = _start_log(_log_path, "w" if a.fresh else "a")
+    try:
+        print(f"commit {commit} | profile {PROFILE} | arm {a.arm} | modules {m.spec()} | model {MODEL if needs_llm else '-'} | "
+              f"{len(specs)} cases | output {name}", flush=True)
+        manifest = {"commit": commit, "profile": PROFILE, "arm": a.arm, "modules": m.spec(), "model": MODEL if needs_llm else None,
+                    "model_env": MODEL_ENV if needs_llm else None, "cases": [s["uuid"] for s in specs], "shard": a.shard,
+                    "total_cases_before_shard": n_total, "n_cases_this_shard": len(specs),
+                    "fresh": a.fresh, "expect_total_cases": a.expect_total_cases,
+                    "check": a.check, "python": platform.python_version(), "cpu_count": os.cpu_count(),
+                    "history_mask": os.environ.get("AIOPS_HISTORY_MASK", "none"), "started": time.strftime("%Y-%m-%dT%H:%M:%S%z")}
+        if a.workers > 1:
+            return supervise(a, name)
+        global _REL
+        _REL = rel
+        rows, checks, t_all = [], [], time.time()
+        jl = None
+        p_csv = os.path.join(a.out, f"{name}.csv")
+        p_jl = os.path.join(a.out, f"{name}.jsonl")
+        completed = set()
+        if not a.check:                                       # resume: a case is done when its csv row has no error and its answer exists
+            done = set()
+            if a.fresh:
+                open(p_jl, "w", encoding="utf-8").close()
+                if os.path.exists(p_csv):
+                    os.remove(p_csv)
+                print("fresh: ignoring all earlier outputs in this directory", flush=True)
+            if not a.fresh and os.path.exists(p_csv):
                 try:
-                    rec = json.loads(ln)
+                    old = pd.read_csv(p_csv)
+                    ok = old[old["error"].isna()] if "error" in old.columns else old
+                    rows = ok.drop_duplicates("case_id", keep="last").to_dict("records")
+                    done = {str(r["case_id"]) for r in rows}
                 except Exception:
-                    continue
-                if str(rec.get("uuid")) in done:
-                    kept[str(rec["uuid"])] = rec                      # last record of a case wins
-        done &= set(kept)                                             # an answer without its row, or a row without answer: run again
-        rows = [r for r in rows if str(r["case_id"]) in done]
-        with open(p_jl, "w", encoding="utf-8") as f:
-            for u in sorted(done):
-                f.write(json.dumps(kept[u], ensure_ascii=False) + "\n")
-        if done:
-            print(f"resume: {len(done)} cases kept", flush=True)
-        specs = [x for x in specs if x["uuid"] not in done]
-        jl = open(p_jl, "a", encoding="utf-8")
-    task_items = [(x, a.data, windows, a.check, a.arm, m.spec(), needs_llm, MODEL) for x in specs]
-    for i, item in enumerate(task_items):
-        uuid, row, ans, chks, cov, err, wall_s = worker_case(item)
-        rows.append(row)
-        if chks:
-            checks.extend(chks)
-        if jl and ans:
-            jl.write(json.dumps(ans, ensure_ascii=False) + "\n")
-            jl.flush()
-        if not a.check:
-            pd.DataFrame(rows).to_csv(p_csv, index=False)             # every case: a killed process loses nothing
-            if (i + 1) % 20 == 0:
-                zip_outputs(a.out, f"{name}_all.zip", [a.out])
-        if err:
-            print(f"[{i + 1}/{len(specs)}] {uuid} [error] {err}", flush=True)
-        elif a.check:
-            print(f"[{i + 1}/{len(specs)}] {uuid} {cov}", flush=True)
-        else:
-            print(f"[{i + 1}/{len(specs)} {(time.time() - t_all) / 60:5.1f} min] {uuid} -> {row.get('component')} "
-                  f"{row.get('fault_type')} p={row.get('confidence', 0):.2f} ({wall_s:.0f}s, peak {row.get('peak_rss_mb', 0):.0f} MB)",
-                  flush=True)
-    if jl:
-        jl.close()
-    pd.DataFrame(rows).to_csv(p_csv, index=False)
-    if checks:
-        c = pd.DataFrame(checks)
-        c.to_csv(os.path.join(a.out, f"{name}_check.csv"), index=False)
-        if "signal" in c.columns:
-            g = c.groupby(["kind", "signal"])[["entities", "testable", "holds"]].sum()
-            g["testable_share"] = (g["testable"] / g["entities"]).round(3)
-            g["hold_rate"] = (g["holds"] / g["testable"].clip(lower=1)).round(3)
-            print(g.to_string())
-    manifest.update(finished=time.strftime("%Y-%m-%dT%H:%M:%S%z"), wall_s=round(time.time() - t_all, 1),
-                    n_errors=sum(1 for r in rows if r.get("error")))
-    json.dump(manifest, open(os.path.join(a.out, f"{name}.manifest.json"), "w"), indent=1)
-    print("download:", zip_outputs(a.out, f"{name}_all.zip", [a.out]), flush=True)
-    n_err = sum(1 for r in rows if isinstance(r.get("error"), str))
-    if n_err:
-        print(f"{n_err} case(s) errored and have no answer; run the same command again to retry them", flush=True)
-    return 1 if n_err else 0
-
+                    rows, done = [], set()
+            kept = {}
+            if not a.fresh and os.path.exists(p_jl):
+                for ln in open(p_jl, encoding="utf-8"):
+                    try:
+                        rec = json.loads(ln)
+                    except Exception:
+                        continue
+                    if str(rec.get("uuid")) in done:
+                        kept[str(rec["uuid"])] = rec                      # last record of a case wins
+            if not a.fresh:
+                done &= set(kept)                                         # an answer without its row, or a row without answer: run again
+                rows = [r for r in rows if str(r["case_id"]) in done]
+                with open(p_jl, "w", encoding="utf-8") as f:
+                    for u in sorted(done):
+                        f.write(json.dumps(kept[u], ensure_ascii=False) + chr(10))
+            else:
+                rows = []
+            completed = set(done)
+            if done:
+                print(f"resume: {len(done)} cases kept", flush=True)
+            specs = [x for x in specs if x["uuid"] not in done]
+            jl = open(p_jl, "a", encoding="utf-8")
+        task_items = [(x, a.data, windows, a.check, a.arm, m.spec(), needs_llm, MODEL) for x in specs]
+        write_checkpoint(a.out, name, manifest, completed, len(specs), None, t_all)
+        for i, item in enumerate(task_items):
+            uuid, row, ans, chks, cov, err, wall_s = worker_case(item)
+            rows.append(row)
+            completed.add(uuid)
+            write_checkpoint(a.out, name, manifest, completed, len(specs), uuid, t_all)
+            if chks:
+                checks.extend(chks)
+            if jl and ans:
+                jl.write(json.dumps(ans, ensure_ascii=False) + "\n")
+                jl.flush()
+            if not a.check:
+                pd.DataFrame(rows).to_csv(p_csv, index=False)             # every case: a killed process loses nothing
+                if (i + 1) % 20 == 0:
+                    zip_outputs(a.out, f"{name}_all.zip", [a.out])
+            if err:
+                print(f"[{i + 1}/{len(specs)}] {uuid} [error] {err}", flush=True)
+            elif a.check:
+                print(f"[{i + 1}/{len(specs)}] {uuid} {cov}", flush=True)
+            else:
+                print(f"[{i + 1}/{len(specs)} {(time.time() - t_all) / 60:5.1f} min] {uuid} -> {row.get('component')} "
+                      f"{row.get('fault_type')} p={row.get('confidence', 0):.2f} ({wall_s:.0f}s, peak {row.get('peak_rss_mb', 0):.0f} MB)",
+                      flush=True)
+        if jl:
+            jl.close()
+        pd.DataFrame(rows).to_csv(p_csv, index=False)
+        if checks:
+            c = pd.DataFrame(checks)
+            c.to_csv(os.path.join(a.out, f"{name}_check.csv"), index=False)
+            if "signal" in c.columns:
+                g = c.groupby(["kind", "signal"])[["entities", "testable", "holds"]].sum()
+                g["testable_share"] = (g["testable"] / g["entities"]).round(3)
+                g["hold_rate"] = (g["holds"] / g["testable"].clip(lower=1)).round(3)
+                print(g.to_string())
+        manifest.update(finished=time.strftime("%Y-%m-%dT%H:%M:%S%z"), wall_s=round(time.time() - t_all, 1),
+                        n_errors=sum(1 for r in rows if r.get("error")))
+        with open(os.path.join(a.out, f"{name}.manifest.json"), "w", encoding="utf-8") as fh:
+            json.dump(manifest, fh, indent=1)
+        write_checkpoint(a.out, name, manifest, completed, len(specs), None, t_all)
+        sys.stdout.flush()
+        sys.stderr.flush()
+        zip_outputs(a.out, f"{name}_all.zip", [a.out])
+        print("download:", os.path.join(a.out, f"{name}_all.zip"), flush=True)
+        print("checkpoint / SHA sidecars:", os.path.join(a.out, f"{name}.checkpoint.json"),
+              os.path.join(a.out, f"{name}.sha256"), flush=True)
+        sys.stdout.flush()
+        sys.stderr.flush()
+        n_err = sum(1 for r in rows if isinstance(r.get("error"), str))
+        if n_err:
+            print(f"{n_err} case(s) errored and have no answer; run the same command again to retry them", flush=True)
+        write_sha(a.out, f"{name}.sha256", [f"{name}.csv", f"{name}.jsonl", f"{name}.manifest.json",
+                                              f"{name}.log", f"{name}.checkpoint.json", f"{name}_check.csv"])
+        zip_outputs(a.out, f"{name}_all.zip", [a.out])
+        write_sha(a.out, f"{name}_all.zip.sha256", [f"{name}_all.zip"])
+        return 1 if n_err else 0
+    finally:
+        _stop_log(_TEE_OUT, _TEE_ERR, _LOG_FH)
 
 def supervise(a, name) -> int:
     """--workers n: n independent shard processes of this script (own outputs, own resume); a shard that dies (out of memory, killed
@@ -380,8 +499,27 @@ def supervise(a, name) -> int:
                 status[k] = f"exit {rc}"
     print("[supervisor]", status, flush=True)
     merge = [sys.executable, os.path.join(HERE, "aiops2025_merge.py"), "--inputs", shard_dir, "--out", a.out, "--name", name]
-    subprocess.run(merge)
-    print("download:", zip_outputs(a.out, f"{name}_all.zip", [a.out, shard_dir]), flush=True)
+    merged = subprocess.run(merge, capture_output=True, text=True)
+    if merged.stdout:
+        print(merged.stdout, end="", flush=True)
+    if merged.stderr:
+        print(merged.stderr, end="", file=sys.stderr, flush=True)
+    sys.stdout.flush()
+    sys.stderr.flush()
+    try:
+        with open(os.path.join(a.out, f"{name}.manifest.json"), encoding="utf-8") as fh:
+            merged_manifest = json.load(fh)
+    except Exception:
+        merged_manifest = {"shard": None, "fresh": a.fresh}
+    write_checkpoint(a.out, name, merged_manifest, set(), 0, None, time.time())
+    zip_outputs(a.out, f"{name}_all.zip", [a.out, shard_dir])
+    print("download:", os.path.join(a.out, f"{name}_all.zip"), flush=True)
+    sys.stdout.flush()
+    sys.stderr.flush()
+    write_sha(a.out, f"{name}.sha256", [f"{name}.csv", f"{name}.jsonl", f"{name}.manifest.json",
+                                        f"{name}.log", f"{name}.checkpoint.json"])
+    zip_outputs(a.out, f"{name}_all.zip", [a.out, shard_dir])
+    write_sha(a.out, f"{name}_all.zip.sha256", [f"{name}_all.zip"])
     bad = {k: v for k, v in status.items() if v != "ok"}
     return 1 if bad else 0
 
