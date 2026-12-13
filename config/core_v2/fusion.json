@@ -1,0 +1,1 @@
+{"name":"fusion","llm":false,"modules":"core","adapter_fix":true,"hierarchy":true,"joint":true,"fusion":{"enabled":true,"floor":0.25,"beta":0.15,"cap":2.0},"temporal":{"enabled":false,"tolerance_s":60.0,"gamma":0.25},"allow_rerank":true}
