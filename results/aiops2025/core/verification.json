@@ -1,0 +1,49 @@
+{
+ "pin": "d183d093e73ec88d30c91f34a79ab6913a63c471",
+ "shards": [
+  {
+   "shard": "0/4",
+   "run_id": "results/aiops2025/core/downloads/shard0.zip",
+   "cases": 100,
+   "commit": "d183d09",
+   "fresh": true
+  },
+  {
+   "shard": "1/4",
+   "run_id": "results/aiops2025/core/downloads/shard1.zip",
+   "cases": 100,
+   "commit": "d183d09",
+   "fresh": true
+  },
+  {
+   "shard": "2/4",
+   "run_id": "results/aiops2025/core/downloads/shard2.zip",
+   "cases": 100,
+   "commit": "d183d09",
+   "fresh": true
+  },
+  {
+   "shard": "3/4",
+   "run_id": "results/aiops2025/core/downloads/shard3.zip",
+   "cases": 100,
+   "commit": "d183d09",
+   "fresh": true
+  }
+ ],
+ "score": {
+  "n": 400,
+  "LA": 0.2425,
+  "TA_lower_bound": 0.0925,
+  "Exp": 0.13699934093684094,
+  "Exp_pooled": 0.15755764304013664,
+  "Eff": 1.0,
+  "APL": 4.474226804123711,
+  "Final": 24.76999340936841,
+  "Final_ci95": [
+   22.466406957625708,
+   27.180659989316236
+  ],
+  "exact_joint_LA_and_TA": 0.0475,
+  "n_missing": 0
+ }
+}
