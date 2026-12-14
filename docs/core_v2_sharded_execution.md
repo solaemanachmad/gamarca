@@ -28,23 +28,33 @@ Timing from the integrated partial CSV (`n=116`):
 The bottleneck is case loading, not the Core v2 reasoning. At roughly 6.2 minutes/case, 400 cases
 need about 41 hours, which cannot fit in a 12-hour Kaggle session.
 
-## Corrected execution shape
+## Revised execution shape (parallel, output-only workspace)
 
-Use the same proven sharding pattern as the frozen baseline, but finer to leave headroom:
+The earlier 8×50 plan was a safe fallback. The revised plan uses the requested **4×100** shape so
+each account finishes its variant in one parallel batch:
 
-- **8 shards × 50 cases** per variant, using `--shard k/8`.
-- 5 variants × 8 shards = **40 runs**, all CPU-only.
-- One run per authorized account at a time. With five accounts, execute in **8 sequential waves**;
-  each wave submits one shard of each variant.
+- **4 shards × 100 cases** per variant, using `--shard k/4`.
+- One account per variant, **four concurrent CPU runs per account** = 20 runs total, all launched
+  as one batch. This gives 400 cases per variant with no duplicate or overlapping cases.
+- The repo is cloned to **`/kaggle/temp/gamarca`**, outside the output tree. The runner's `--out`
+  is **`/kaggle/working`**, so the saved output contains only the run's CSV, JSONL, log, manifest,
+  SHA-256 sidecars, checkpoint, and ZIP. No unzip step is needed: loose files and the ZIP are both
+  present. The notebook asserts that `/kaggle/working/gamarca` does not exist.
 - Every run uses `--fresh`, `--expect-total-cases 400`, dataset `achmadsolaeman/aiops2025`,
-  and a unique Kaggle target/output name. No partial output is reused.
-- Each notebook verifies 50 unique UUIDs, 50 CSV rows, manifest fresh/error-free, checkpoint
-  `n_completed == 50`, and the full artifact set including SHA sidecars and ZIP.
+  and a unique Kaggle target/output name. No partial output from the cancelled attempt is reused.
+- Each notebook verifies 100 unique UUIDs, 100 CSV rows, manifest fresh/error-free, checkpoint
+  `n_completed == 100`, and the full artifact set including SHA sidecars and ZIP.
+
+Kaggle community reports allow multiple concurrent CPU commit-mode kernels per account, but the
+Pluxa connector exposes only GPU/TPU quota, not a CPU-concurrency counter. The 4-per-account shape
+is therefore validated by dry run and, after approval, by checking that all 20 runs register. If
+Kaggle rejects any fourth concurrent session, fall back to fewer concurrent runs per account rather
+than retrying or bypassing limits.
 
 ## Constraints retained
 
 - Frozen `d183d09` baseline, scorer, and preregistrations are unchanged.
 - All AIOps2025 Core v2 results remain exploratory; no AIOps2025 label was used for tuning.
 - No LLM, GPU, TPU, or paid API. `septiyorini` remains excluded because dataset access was denied.
-- New compute submissions still require the Pluxa approval workflow. After approval, submit one
-  wave, verify Jobs registration once, and stop without polling.
+- New compute submissions still require the Pluxa approval workflow. After approval, submit the
+  batch, verify Jobs registration once, and stop without polling.

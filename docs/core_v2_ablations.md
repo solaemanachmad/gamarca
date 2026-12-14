@@ -30,14 +30,17 @@ Differences against the frozen AIOps2025 baseline are descriptive only. Adoption
 
 ## Revised run grid after the 12-hour timeout
 
-Each ablation now has eight 50-case runs instead of one 400-case run:
+Each ablation now has four 100-case runs instead of one 400-case run. The repository is cloned to
+`/kaggle/temp/gamarca`; `/kaggle/working` receives only outputs and their ZIP.
 
 | ID | Notebook pattern | Kaggle target pattern | Output name pattern |
 |---|---|---|---|
-| A1 | `notebooks/aiops2025_core_v2_adapter_hierarchy_shard{k}of8.ipynb` | `achmadsolaeman/core-v2-adapter-hier-s{k}` | `AIOPS_CORE_V2_ADAPTER_HIER_S{k}` |
-| A2 | `notebooks/aiops2025_core_v2_joint_shard{k}of8.ipynb` | `monalesa/core-v2-joint-s{k}` | `AIOPS_CORE_V2_JOINT_S{k}` |
-| A3 | `notebooks/aiops2025_core_v2_fusion_shard{k}of8.ipynb` | `monalesasule/core-v2-fusion-s{k}` | `AIOPS_CORE_V2_FUSION_S{k}` |
-| A4 | `notebooks/aiops2025_core_v2_temporal_shard{k}of8.ipynb` | `solaemanachmad/core-v2-temporal-s{k}` | `AIOPS_CORE_V2_TEMPORAL_S{k}` |
-| A5 | `notebooks/aiops2025_core_v2_integrated_shard{k}of8.ipynb` | `uptbahasaumk/core-v2-integrated-s{k}` | `AIOPS_CORE_V2_INTEGRATED_S{k}` |
+| A1 | `notebooks/aiops2025_core_v2_adapter_hierarchy_quarter{k}of4.ipynb` | `achmadsolaeman/core-v2-adapter-hier-q{k}` | `AIOPS_CORE_V2_ADAPTER_HIER_Q{k}` |
+| A2 | `notebooks/aiops2025_core_v2_joint_quarter{k}of4.ipynb` | `monalesa/core-v2-joint-q{k}` | `AIOPS_CORE_V2_JOINT_Q{k}` |
+| A3 | `notebooks/aiops2025_core_v2_fusion_quarter{k}of4.ipynb` | `monalesasule/core-v2-fusion-q{k}` | `AIOPS_CORE_V2_FUSION_Q{k}` |
+| A4 | `notebooks/aiops2025_core_v2_temporal_quarter{k}of4.ipynb` | `solaemanachmad/core-v2-temporal-q{k}` | `AIOPS_CORE_V2_TEMPORAL_Q{k}` |
+| A5 | `notebooks/aiops2025_core_v2_integrated_quarter{k}of4.ipynb` | `uptbahasaumk/core-v2-integrated-q{k}` | `AIOPS_CORE_V2_INTEGRATED_Q{k}` |
 
-Here `k = 0..7`. Submit one shard index per wave across the five accounts; eight sequential waves complete all 40 runs without exceeding one active run per account. Partial outputs from the cancelled single-run attempt are excluded from merge and scoring.
+Here `k = 0..3`. Each account runs four concurrent CPU shards of one variant, so all 20 runs can be
+submitted as a single batch. Partial outputs from the cancelled single-run attempt are excluded
+from merge and scoring. The earlier 8×50 notebook family remains in the repository as a fallback.
