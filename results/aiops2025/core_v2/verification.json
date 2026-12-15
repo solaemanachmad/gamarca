@@ -1,0 +1,475 @@
+{
+ "pin": "2b47afbcabcc7df2ca0dcbdaa3523568253a84ba",
+ "variants": {
+  "adapter_hierarchy": {
+   "config": "adapter_hierarchy",
+   "shards": [
+    {
+     "zip": "AIOPS_CORE_V2_ADAPTER_HIER_Q0_all.zip",
+     "zip_sha256": "45f764aee41017ba97f36f0b8c60dcfc3cc35be53ed482a5a06030881c464510",
+     "zip_bytes": 25684,
+     "manifest": {
+      "commit": "43451b3",
+      "shard": "0/4",
+      "fresh": true,
+      "n_errors": 0,
+      "n_cases_this_shard": 100,
+      "expect_total_cases": 400,
+      "wall_s": 35076.0,
+      "finished": "2026-12-14T13:55:44+0000"
+     },
+     "cases": 100,
+     "unique_cases": 100
+    },
+    {
+     "zip": "AIOPS_CORE_V2_ADAPTER_HIER_Q1_all.zip",
+     "zip_sha256": "a274c97638bf8171f5ef8157a2c0ad907eb8fae7f419516ca8887e41600ecac3",
+     "zip_bytes": 25994,
+     "manifest": {
+      "commit": "43451b3",
+      "shard": "1/4",
+      "fresh": true,
+      "n_errors": 0,
+      "n_cases_this_shard": 100,
+      "expect_total_cases": 400,
+      "wall_s": 40968.0,
+      "finished": "2026-12-14T15:34:56+0000"
+     },
+     "cases": 100,
+     "unique_cases": 100
+    },
+    {
+     "zip": "AIOPS_CORE_V2_ADAPTER_HIER_Q2_all.zip",
+     "zip_sha256": "0678a2e6d5e718baefc56f53d1ead1d20018845c88417ab93e67596a02c957a9",
+     "zip_bytes": 27101,
+     "manifest": {
+      "commit": "43451b3",
+      "shard": "2/4",
+      "fresh": true,
+      "n_errors": 0,
+      "n_cases_this_shard": 100,
+      "expect_total_cases": 400,
+      "wall_s": 36510.8,
+      "finished": "2026-12-15T00:05:23+0000"
+     },
+     "cases": 100,
+     "unique_cases": 100
+    },
+    {
+     "zip": "AIOPS_CORE_V2_ADAPTER_HIER_Q3_all.zip",
+     "zip_sha256": "a04fad82a01f44e46bbf8692e67c2a0af6c2a68c329054f3cf86b82508979259",
+     "zip_bytes": 27278,
+     "manifest": {
+      "commit": "43451b3",
+      "shard": "3/4",
+      "fresh": true,
+      "n_errors": 0,
+      "n_cases_this_shard": 100,
+      "expect_total_cases": 400,
+      "wall_s": 37581.2,
+      "finished": "2026-12-15T02:02:39+0000"
+     },
+     "cases": 100,
+     "unique_cases": 100
+    }
+   ],
+   "merged_cases": 400,
+   "unique_cases": 400,
+   "ids_match_ground_truth": true,
+   "merged_prediction_file": "adapter_hierarchy.jsonl"
+  },
+  "joint": {
+   "config": "joint",
+   "shards": [
+    {
+     "zip": "AIOPS_CORE_V2_JOINT_Q0_all.zip",
+     "zip_sha256": "6c5265b9297e176a9df1ab41889fff1f510f3fdbccccc2067d40503e6088cce2",
+     "zip_bytes": 25402,
+     "manifest": {
+      "commit": "43451b3",
+      "shard": "0/4",
+      "fresh": true,
+      "n_errors": 0,
+      "n_cases_this_shard": 100,
+      "expect_total_cases": 400,
+      "wall_s": 39803.8,
+      "finished": "2026-12-14T15:15:45+0000"
+     },
+     "cases": 100,
+     "unique_cases": 100
+    },
+    {
+     "zip": "AIOPS_CORE_V2_JOINT_Q1_all.zip",
+     "zip_sha256": "f2cfa23e8f845d6608334dda5bcd89f555780fca927a1fd7976264c9cf704531",
+     "zip_bytes": 25638,
+     "manifest": {
+      "commit": "43451b3",
+      "shard": "1/4",
+      "fresh": true,
+      "n_errors": 0,
+      "n_cases_this_shard": 100,
+      "expect_total_cases": 400,
+      "wall_s": 41149.9,
+      "finished": "2026-12-14T15:37:58+0000"
+     },
+     "cases": 100,
+     "unique_cases": 100
+    },
+    {
+     "zip": "AIOPS_CORE_V2_JOINT_Q2_all.zip",
+     "zip_sha256": "e84926705e2d314d543a4fe10c1da114e85a42caebc7f0b77ff02f27994aec89",
+     "zip_bytes": 26807,
+     "manifest": {
+      "commit": "43451b3",
+      "shard": "2/4",
+      "fresh": true,
+      "n_errors": 0,
+      "n_cases_this_shard": 100,
+      "expect_total_cases": 400,
+      "wall_s": 37082.8,
+      "finished": "2026-12-15T01:35:25+0000"
+     },
+     "cases": 100,
+     "unique_cases": 100
+    },
+    {
+     "zip": "AIOPS_CORE_V2_JOINT_Q3_all.zip",
+     "zip_sha256": "4405217f8b622bd121620870b682f51a36c7e44d7131363d8c171b5cc817d055",
+     "zip_bytes": 26970,
+     "manifest": {
+      "commit": "43451b3",
+      "shard": "3/4",
+      "fresh": true,
+      "n_errors": 0,
+      "n_cases_this_shard": 100,
+      "expect_total_cases": 400,
+      "wall_s": 37637.3,
+      "finished": "2026-12-15T02:06:19+0000"
+     },
+     "cases": 100,
+     "unique_cases": 100
+    }
+   ],
+   "merged_cases": 400,
+   "unique_cases": 400,
+   "ids_match_ground_truth": true,
+   "merged_prediction_file": "joint.jsonl"
+  },
+  "fusion": {
+   "config": "fusion",
+   "shards": [
+    {
+     "zip": "AIOPS_CORE_V2_FUSION_Q0_all.zip",
+     "zip_sha256": "d5809b8c90ca008264e3727353b1166382ddb14e122754176552d99bad2f39b1",
+     "zip_bytes": 27031,
+     "manifest": {
+      "commit": "43451b3",
+      "shard": "0/4",
+      "fresh": true,
+      "n_errors": 0,
+      "n_cases_this_shard": 100,
+      "expect_total_cases": 400,
+      "wall_s": 21653.8,
+      "finished": "2026-12-14T10:12:50+0000"
+     },
+     "cases": 100,
+     "unique_cases": 100
+    },
+    {
+     "zip": "AIOPS_CORE_V2_FUSION_Q1_all.zip",
+     "zip_sha256": "f2b2111a373add55c704a093769013fa755f23b81bfa326f1b354da112cd30fc",
+     "zip_bytes": 27320,
+     "manifest": {
+      "commit": "43451b3",
+      "shard": "1/4",
+      "fresh": true,
+      "n_errors": 0,
+      "n_cases_this_shard": 100,
+      "expect_total_cases": 400,
+      "wall_s": 22463.5,
+      "finished": "2026-12-14T10:26:20+0000"
+     },
+     "cases": 100,
+     "unique_cases": 100
+    },
+    {
+     "zip": "AIOPS_CORE_V2_FUSION_Q2_all.zip",
+     "zip_sha256": "f1737478a442970bebe268cd9ed7b758f46831ffd04f4ebc9014f1b59890b5f6",
+     "zip_bytes": 28872,
+     "manifest": {
+      "commit": "43451b3",
+      "shard": "2/4",
+      "fresh": true,
+      "n_errors": 0,
+      "n_cases_this_shard": 100,
+      "expect_total_cases": 400,
+      "wall_s": 36316.7,
+      "finished": "2026-12-14T20:19:44+0000"
+     },
+     "cases": 100,
+     "unique_cases": 100
+    },
+    {
+     "zip": "AIOPS_CORE_V2_FUSION_Q3_all.zip",
+     "zip_sha256": "37d02df37f01a797bdd213d1e2c75ef6ad5a796e3f7e7e2d54f9577b20fceda2",
+     "zip_bytes": 28898,
+     "manifest": {
+      "commit": "43451b3",
+      "shard": "3/4",
+      "fresh": true,
+      "n_errors": 0,
+      "n_cases_this_shard": 100,
+      "expect_total_cases": 400,
+      "wall_s": 39086.5,
+      "finished": "2026-12-14T21:19:10+0000"
+     },
+     "cases": 100,
+     "unique_cases": 100
+    }
+   ],
+   "merged_cases": 400,
+   "unique_cases": 400,
+   "ids_match_ground_truth": true,
+   "merged_prediction_file": "fusion.jsonl"
+  },
+  "temporal": {
+   "config": "temporal",
+   "shards": [
+    {
+     "zip": "AIOPS_CORE_V2_TEMPORAL_Q0_all.zip",
+     "zip_sha256": "11cfd805bd4ced9e1b0dbb6360ca5974481d2bd69429e7a49648236a5524de9f",
+     "zip_bytes": 25841,
+     "manifest": {
+      "commit": "43451b3",
+      "shard": "0/4",
+      "fresh": true,
+      "n_errors": 0,
+      "n_cases_this_shard": 100,
+      "expect_total_cases": 400,
+      "wall_s": 21750.8,
+      "finished": "2026-12-14T10:14:56+0000"
+     },
+     "cases": 100,
+     "unique_cases": 100
+    },
+    {
+     "zip": "AIOPS_CORE_V2_TEMPORAL_Q1_all.zip",
+     "zip_sha256": "934eb9ad3625376a71ac9cec9b2252b69bad2a0364b01e2bf0f862d8d9fa2da0",
+     "zip_bytes": 26207,
+     "manifest": {
+      "commit": "43451b3",
+      "shard": "1/4",
+      "fresh": true,
+      "n_errors": 0,
+      "n_cases_this_shard": 100,
+      "expect_total_cases": 400,
+      "wall_s": 35990.6,
+      "finished": "2026-12-14T14:11:33+0000"
+     },
+     "cases": 100,
+     "unique_cases": 100
+    },
+    {
+     "zip": "AIOPS_CORE_V2_TEMPORAL_Q2_all.zip",
+     "zip_sha256": "2b01da468ece15c1b6bd4013f997af0f1d41bcc6b606bc261b7f8704546110e5",
+     "zip_bytes": 27295,
+     "manifest": {
+      "commit": "43451b3",
+      "shard": "2/4",
+      "fresh": true,
+      "n_errors": 0,
+      "n_cases_this_shard": 100,
+      "expect_total_cases": 400,
+      "wall_s": 35435.7,
+      "finished": "2026-12-14T20:07:37+0000"
+     },
+     "cases": 100,
+     "unique_cases": 100
+    },
+    {
+     "zip": "AIOPS_CORE_V2_TEMPORAL_Q3_all.zip",
+     "zip_sha256": "c555f309e1835e3c3cf79ffcaf14bf32972ff781ff9844921f23d6438d7a25b6",
+     "zip_bytes": 27575,
+     "manifest": {
+      "commit": "43451b3",
+      "shard": "3/4",
+      "fresh": true,
+      "n_errors": 0,
+      "n_cases_this_shard": 100,
+      "expect_total_cases": 400,
+      "wall_s": 37899.4,
+      "finished": "2026-12-15T00:44:26+0000"
+     },
+     "cases": 100,
+     "unique_cases": 100
+    }
+   ],
+   "merged_cases": 400,
+   "unique_cases": 400,
+   "ids_match_ground_truth": true,
+   "merged_prediction_file": "temporal.jsonl"
+  },
+  "integrated": {
+   "config": "integrated",
+   "shards": [
+    {
+     "zip": "AIOPS_CORE_V2_INTEGRATED_Q0_all.zip",
+     "zip_sha256": "abf389a7cef77a7dbb1e8dba8b1003d34637c54589ba1ad4d7c7329f19fac127",
+     "zip_bytes": 27685,
+     "manifest": {
+      "commit": "43451b3",
+      "shard": "0/4",
+      "fresh": true,
+      "n_errors": 0,
+      "n_cases_this_shard": 100,
+      "expect_total_cases": 400,
+      "wall_s": 33392.9,
+      "finished": "2026-12-14T13:28:20+0000"
+     },
+     "cases": 100,
+     "unique_cases": 100
+    },
+    {
+     "zip": "AIOPS_CORE_V2_INTEGRATED_Q1_all.zip",
+     "zip_sha256": "e4211dbb44e9d9529833bed1c28d53c1d67f11b77d0c76434e8220fd75f3fa66",
+     "zip_bytes": 27916,
+     "manifest": {
+      "commit": "43451b3",
+      "shard": "1/4",
+      "fresh": true,
+      "n_errors": 0,
+      "n_cases_this_shard": 100,
+      "expect_total_cases": 400,
+      "wall_s": 35514.0,
+      "finished": "2026-12-14T14:03:55+0000"
+     },
+     "cases": 100,
+     "unique_cases": 100
+    },
+    {
+     "zip": "AIOPS_CORE_V2_INTEGRATED_Q2_all.zip",
+     "zip_sha256": "ff33ba91db8afe038ef5f58b9a01f4c60753ea0bfd18e70111348907d603bf97",
+     "zip_bytes": 29479,
+     "manifest": {
+      "commit": "43451b3",
+      "shard": "2/4",
+      "fresh": true,
+      "n_errors": 0,
+      "n_cases_this_shard": 100,
+      "expect_total_cases": 400,
+      "wall_s": 37203.9,
+      "finished": "2026-12-14T23:49:38+0000"
+     },
+     "cases": 100,
+     "unique_cases": 100
+    },
+    {
+     "zip": "AIOPS_CORE_V2_INTEGRATED_Q3_all.zip",
+     "zip_sha256": "ecb65c3f329c5ecd68fcd0a31b9e08a2160af65cd340bc910f6a7b9ad82ad3eb",
+     "zip_bytes": 29495,
+     "manifest": {
+      "commit": "43451b3",
+      "shard": "3/4",
+      "fresh": true,
+      "n_errors": 0,
+      "n_cases_this_shard": 100,
+      "expect_total_cases": 400,
+      "wall_s": 37899.5,
+      "finished": "2026-12-15T00:36:54+0000"
+     },
+     "cases": 100,
+     "unique_cases": 100
+    }
+   ],
+   "merged_cases": 400,
+   "unique_cases": 400,
+   "ids_match_ground_truth": true,
+   "merged_prediction_file": "integrated.jsonl"
+  }
+ },
+ "baseline": {
+  "commit": "d183d093e73ec88d30c91f34a79ab6913a63c471",
+  "shards": [
+   {
+    "zip": "AIOPS_GAMA_core_shard0of4_all.zip",
+    "zip_sha256": "160af38d3a2bbeb4ae9a15aba94408eb49853b44bd9643aee317fe560976730d",
+    "zip_bytes": 16921,
+    "manifest": {
+     "commit": "d183d09",
+     "shard": "0/4",
+     "fresh": true,
+     "n_errors": 0,
+     "n_cases_this_shard": 100,
+     "expect_total_cases": 400,
+     "wall_s": 34469.5,
+     "finished": "2026-12-13T13:49:35+0000"
+    },
+    "cases": 100,
+    "unique_cases": 100
+   },
+   {
+    "zip": "AIOPS_GAMA_core_shard1of4_all.zip",
+    "zip_sha256": "7a4a3ccc6bd979a1b06919b8f660c3a8bb84874455730203b3cdc5da6569e353",
+    "zip_bytes": 17246,
+    "manifest": {
+     "commit": "d183d09",
+     "shard": "1/4",
+     "fresh": true,
+     "n_errors": 0,
+     "n_cases_this_shard": 100,
+     "expect_total_cases": 400,
+     "wall_s": 35653.0,
+     "finished": "2026-12-13T14:09:48+0000"
+    },
+    "cases": 100,
+    "unique_cases": 100
+   },
+   {
+    "zip": "AIOPS_GAMA_core_shard2of4_all.zip",
+    "zip_sha256": "1dc554adcc2e6abe56cf24a332b9d5d15f84ee7e06ab23a0f6c62f9e30cf2323",
+    "zip_bytes": 17969,
+    "manifest": {
+     "commit": "d183d09",
+     "shard": "2/4",
+     "fresh": true,
+     "n_errors": 0,
+     "n_cases_this_shard": 100,
+     "expect_total_cases": 400,
+     "wall_s": 35812.9,
+     "finished": "2026-12-13T14:12:14+0000"
+    },
+    "cases": 100,
+    "unique_cases": 100
+   },
+   {
+    "zip": "AIOPS_GAMA_core_shard3of4_all.zip",
+    "zip_sha256": "5ab7ba8bfff8525171cc21e7a1afc8a4f1a608f9d79ec7aa902ac7fa913ffcc8",
+    "zip_bytes": 17956,
+    "manifest": {
+     "commit": "d183d09",
+     "shard": "3/4",
+     "fresh": true,
+     "n_errors": 0,
+     "n_cases_this_shard": 100,
+     "expect_total_cases": 400,
+     "wall_s": 37123.6,
+     "finished": "2026-12-13T14:33:59+0000"
+    },
+    "cases": 100,
+    "unique_cases": 100
+   }
+  ],
+  "merged_cases": 400,
+  "unique_cases": 400,
+  "ids_match_ground_truth": true,
+  "merged_prediction_file": "v1_baseline.jsonl"
+ },
+ "checks": {
+  "ground_truth_case_count": 400,
+  "v2_shards": 20,
+  "v2_total_cases": 2000,
+  "baseline_shards": 4,
+  "baseline_total_cases": 400,
+  "case_ids_identical_across_all_arms": true
+ }
+}
