@@ -1,0 +1,9 @@
+spec,description,synthetic_posterior_p,delta_vs_core,protocol,is_rca100_accuracy
+core,Full core (M1-M6),0.784,0.0,6 synthetic scenarios; scripts/ablation.py,False
+no_mm,w/o M1,0.755,-0.029,6 synthetic scenarios; scripts/ablation.py,False
+no_trace,w/o M2,0.803,0.019,6 synthetic scenarios; scripts/ablation.py,False
+no_typing,w/o M3,0.776,-0.008,6 synthetic scenarios; scripts/ablation.py,False
+no_load,w/o M4,0.772,-0.012,6 synthetic scenarios; scripts/ablation.py,False
+no_text,w/o M5,0.779,-0.005,6 synthetic scenarios; scripts/ablation.py,False
+no_chain,w/o M6,0.784,0.0,6 synthetic scenarios; scripts/ablation.py,False
+base,Base M0,0.748,-0.036,6 synthetic scenarios; scripts/ablation.py,False

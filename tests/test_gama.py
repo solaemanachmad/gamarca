@@ -14,7 +14,7 @@ sys.path.insert(0, HERE)
 from test_calibrated import make_case, metric, wspan, W0
 import hashlib
 import json
-from golden import StubLLM, snapshot, diff
+from golden import StubLLM, snapshot, diff, digest_snapshot, component_hashes
 from gama.config import Modules, CORE
 
 T = []
@@ -129,7 +129,7 @@ def gama_snapshot(sc, spec):
 
 
 def digest(snap):
-    return hashlib.sha256(json.dumps(snap, sort_keys=True, default=str).encode()).hexdigest()
+    return digest_snapshot(snap)
 
 
 def summary(snap):
@@ -138,10 +138,11 @@ def summary(snap):
 
 
 def regen():
-    out = {f"{sc.__name__}|{spec}": {"sha256": digest(s), **summary(s)}
+    out = {f"{sc.__name__}|{spec}": {"sha256": digest(s), "parts": component_hashes(s), **summary(s)}
            for sc in SCENARIOS for spec in CONFIGS for s in [gama_snapshot(sc, spec)]}
     os.makedirs(os.path.dirname(GOLDEN), exist_ok=True)
-    json.dump(out, open(GOLDEN, "w"), indent=1, sort_keys=True)
+    with open(GOLDEN, "w", encoding="utf-8") as fh:
+        json.dump(out, fh, indent=1, sort_keys=True)
     print(f"wrote {len(out)} golden outputs to {GOLDEN}")
 
 

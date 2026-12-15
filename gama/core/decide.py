@@ -109,7 +109,7 @@ def decide(model, obs, b, logp, log, db, m: Modules, force_entity=None) -> Dict:
     evidence list and everything else are computed as for the model's own choice."""
     H, bg, expl = b["H"], b["bg"], b["expl"]
     post = bd.posterior(logp)
-    order = np.argsort(-post, kind="stable") if m.typing else np.argsort(-post)
+    order = np.argsort(-post, kind="stable")
     marg = defaultdict(float)                                                          # stage 3: entity, then type
     for h, p in zip(H[:-1], post[:-1]):
         marg[h["entity"]] += float(p)

@@ -12,7 +12,6 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, ROOT)
 sys.path.insert(0, HERE)
-os.environ["DATASET_PROFILE"] = "aiops2025"
 
 import test_aiops2025 as syn  # noqa: E402
 
@@ -23,7 +22,7 @@ def main():
         rel = os.path.join(tmp, "release")
         out = os.path.join(tmp, "out")
         syn.write_release(rel)
-        env = {**os.environ, "PYTHONHASHSEED": "0",
+        env = {**os.environ, "PYTHONHASHSEED": "0", "DATASET_PROFILE": "aiops2025",
                "AIOPS_CORE_V2_CONFIG": os.path.join(ROOT, "config", "core_v2", "integrated.json")}
         cmd = [sys.executable, os.path.join(ROOT, "scripts", "aiops2025_run_v2.py"),
                "--data", rel, "--out", out, "--name", "AIOPS_CORE_V2_TEST",

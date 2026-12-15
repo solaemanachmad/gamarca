@@ -15,7 +15,6 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, ROOT)
 sys.path.insert(0, HERE)
-os.environ["DATASET_PROFILE"] = "aiops2025"
 
 import pandas as pd   # noqa: E402
 
@@ -31,7 +30,8 @@ def test(fn):
 
 
 def run(args, check=True):
-    p = subprocess.run(RUN + args, capture_output=True, text=True, env={**os.environ, "PYTHONHASHSEED": "0"})
+    env = {**os.environ, "PYTHONHASHSEED": "0", "DATASET_PROFILE": "aiops2025"}
+    p = subprocess.run(RUN + args, capture_output=True, text=True, env=env)
     if check:
         assert p.returncode == 0, p.stdout[-800:] + p.stderr[-800:]
     return p
@@ -70,7 +70,8 @@ def main_tests(rel, tmp):
         merged = os.path.join(tmp, "merged")
         p = subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "aiops2025_merge.py"), "--inputs",
                             os.path.join(tmp, "sess0", "*_all.zip"), os.path.join(tmp, "sess1", "*_all.zip"), "--out", merged,
-                            "--name", "AIOPS_GAMA_core"], capture_output=True, text=True)
+                            "--name", "AIOPS_GAMA_core"], capture_output=True, text=True,
+                           env={**os.environ, "DATASET_PROFILE": "aiops2025"})
         assert p.returncode == 0, p.stderr[-500:]
         assert answers(os.path.join(merged, "AIOPS_GAMA_core.jsonl")) == answers(os.path.join(tmp, "one", "AIOPS_GAMA_core.jsonl"))
 

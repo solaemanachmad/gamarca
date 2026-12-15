@@ -30,8 +30,8 @@ Belief$\rightarrow$LLM, 7B & 48.0 [42.6, 53.6] & 48.0 [42.6, 53.6] & 67.9 & \tex
 Evidence$\rightarrow$LLM, 7B & 42.7 [38.1, 47.4] & 42.7 [38.1, 47.4] & \textbf{71.8} & 20.4 & 26.2 & 66/21/18 \\
 Direct LLM, 7B & 18.8 [15.3, 22.5] & 18.8 [15.3, 22.5] & 28.0 & 14.6 & 10.9 & 0/15/0 \\
 \midrule
-Evidence$\rightarrow$LLM, 120B & \pending{run} & & & & & \\
-Belief$\rightarrow$LLM, 120B & \pending{run} & & & & & \\
+Evidence$\rightarrow$LLM, 120B & not run & -- & -- & -- & -- & -- \\
+Belief$\rightarrow$LLM, 120B & not run & -- & -- & -- & -- & -- \\
 \bottomrule
 \end{tabular}
 \begin{flushleft}\footnotesize 7B = Qwen2.5-7B-Instruct (local); 120B = gpt-oss-120b (API).\end{flushleft}
@@ -67,28 +67,34 @@ database network latency look alike in spans when no database-side metrics are e
 (exact type 14 : 2, McNemar $p=0.004$), because the messages and status codes of the origin spans name rate limiting, null pointers
 and HTTP 5xx errors (application-logic FI 39.5 with the module versus 10.5 without). It costs node faults, however: node EL drops
 from 33.9 to 22.3 with the module, since a node that hosts several origin services can lose to one of them, and a node without its
-own signal can win on their strength. \pending{leave-one-out runs of \Mod{1}, \Mod{3}, \Mod{4}, \Mod{5} and \Mod{6}.}
+own signal can win on their strength. The other five leave-one-module-out runs were planned and pre-registered but were never
+completed; they are reported as \emph{not run} rather than estimated (\cref{tab:ablation}). Consequently the pre-registered
+Holm correction over six modules cannot be computed: only one member of that family has a $p$-value. The unadjusted $p=0.009$
+for \Mod{2} is reported as such and must not be read as family-wise corrected. Synthetic leave-one-out checks (six scenarios,
+posterior of the chosen entity only) are available for all modules but are \emph{not} a substitute for case-level accuracy.
 
 \begin{table}[!htbp]
 \centering
 \caption{Leave-one-module-out ablation on the 103 RCA100 cases: change of the Final score when a module is removed from \core{}
-(paired Wilcoxon, two-sided, Holm over the six modules), cases better / worse with the module, and McNemar counts for the exact
-type (with : without).}\label{tab:ablation}
+(paired Wilcoxon, two-sided), cases better / worse with the module, and McNemar counts for the exact type (with : without).
+Only \Mod{2} was run; ``not run'' is not a zero effect. A pre-registered Holm correction over six modules is not computable
+from a single completed comparison, so the reported $p$ is unadjusted.}\label{tab:ablation}
 \footnotesize
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}lcccc@{}}
 \toprule
 Module removed & $\Delta$Final [95\% CI] & $p$ & better / worse & exact type \\
 \midrule
-\Mod{1} corroboration & \tbd & \tbd & \tbd & \tbd \\
+\Mod{1} corroboration & not run & -- & -- & -- \\
 \Mod{2} trace origins & $-5.6$ [$-9.3$, $-2.3$] & 0.009$^\dagger$ & 18 / 5 & 14 : 2 \\
-\Mod{3} mechanism typing & \tbd & \tbd & \tbd & \tbd \\
-\Mod{4} load explain-away & \tbd & \tbd & \tbd & \tbd \\
-\Mod{5} mechanism text & \tbd & \tbd & \tbd & \tbd \\
-\Mod{6} cited chain (RP only) & \tbd & \tbd & \tbd & -- \\
+\Mod{3} mechanism typing & not run & -- & -- & -- \\
+\Mod{4} load explain-away & not run & -- & -- & -- \\
+\Mod{5} mechanism text & not run & -- & -- & -- \\
+\Mod{6} cited chain (RP only) & not run & -- & -- & -- \\
 \bottomrule
 \end{tabular}
-\begin{flushleft}\footnotesize $^\dagger$ unadjusted; the Holm adjustment is applied once all six runs are available.\end{flushleft}
+\begin{flushleft}\footnotesize $^\dagger$ unadjusted. Five of the six pre-registered ablations were never run, so the
+Holm-adjusted family-wise $p$ cannot be reported. ``Not run'' does not mean no effect.\end{flushleft}
 \end{table}
 
 \subsection{RQ3: what the language model adds}\label{sec:llmrole}
@@ -147,7 +153,7 @@ B3: Belief$\rightarrow$LLM vs \core{}+LLM (7B) & $-11.2$ [$-13.8$, $-8.4$] & $-4
 H1: $|\Delta\text{EL}|\leq3$ & \multicolumn{3}{c}{7B: 2.4 \quad 120B: 3.2} & met for 7B, narrowly not for 120B \\
 H2: FI gain $\leq$ shortlist coverage & \multicolumn{3}{c}{no FI gain with either backbone} & met \\
 H3: narrator checkpoints rise with scale & \multicolumn{3}{c}{0.107 $\rightarrow$ 0.284, $p=2\times10^{-10}$} & supported \\
-H4: \core{}+LLM (7B) $>$ Evidence$\rightarrow$LLM (120B) & \multicolumn{3}{c}{\pending{run}} & \\
+H4: \core{}+LLM (7B) $>$ Evidence$\rightarrow$LLM (120B) & \multicolumn{3}{c}{not run --- the 120B comparator was never completed} & \\
 H5: $\leq$ 7 LLM calls per incident & \multicolumn{3}{c}{mean 2.7, max 5 (both backbones)} & met \\
 \bottomrule
 \end{tabularx}
@@ -195,6 +201,29 @@ would leave too little history for the frozen coverage rule (\cref{eq:shift}); i
 history statistics already in the method.
 
 \paragraph{Results}
-\pending{AIOps2025: label-free checks (adapter coverage, testable and holding signals), then one run on the 400 cases; LA, TA,
-explainability, efficiency and the benchmark Final score with bootstrap CIs; breakdown by fault category and level (service / pod /
-node). Context, not a controlled comparison: the published accuracy of LLM agents on AIOps2025 \citep{lu2026beyond}.}
+The zero-shot transfer run of the frozen core (\texttt{d183d09}) covers all 400 cases in four fresh, non-overlapping CPU shards,
+with verified manifests and SHA-256 sidecars. Under the registered scorer \citep{cai2026benchmark} it obtains
+LA $=0.2425$, TA $=0.0925$ (keyword lower bound), Exp $=0.1370$, Exp$_\text{pooled}=0.1576$, Eff $=1.0000$ and APL $4.47$;
+Final $=24.77$ [22.47, 27.18] with exact joint LA$\,\wedge\,$TA $=4.75\%$ and no missing cases. Ground truth was opened only by the
+scorer; the scored per-case table remains private. This is the transfer result reported for the method: it is the pre-registered,
+zero-shot arm, and it is \emph{not} a controlled comparison with challenge entrants (see below).
+
+\paragraph{Post-hoc Core v2 variants (exploratory, not zero-shot)}
+Five Core v2 variants of the frozen core were subsequently evaluated on the same 400 cases with the same scorer and ground truth.
+All four quarter-shards per variant were verified (100 unique cases each, 400 per variant, 2{,}000 predictions in total; case IDs
+identical to the baseline). Their Final scores are 24.67--24.87, with paired differences against v1 between $-0.10$ and $+0.10$,
+all paired 95\% CIs crossing zero and all two-sided $p\ge 0.64$. The hierarchy-only arm is byte-identical to v1; temporal is
+identical to joint; integrated is identical to fusion. The only observed movement comes from joint re-ranking / fusion, remains
+within noise, and does not support a claim that Core v2 improves transfer. These runs were selected and interpreted after the
+zero-shot result was known; they are therefore post hoc, are reported in the appendix only, and are not an independent
+zero-shot confirmation or a causal ablation.
+
+\paragraph{Comparison with published challenge scores}
+Published AIOps2025 leaderboard scores cannot be compared with our 24.77 as like-for-like. The challenge's TA uses a pretrained
+text-embedding similarity above a threshold, whereas our registered scorer uses a keyword lower bound over the first 20 words of
+the reason field; the two are not the same measurement. In addition, the public evaluation implementation differs from the
+scoring formula published in the challenge slides (path length centred at 10 versus 5; default weights on different fields).
+The published official baseline Final is 39.91 and the lowest reproduced entrant final we found is 48.52, but neither is
+accompanied by the LA/TA/Exp/Eff/APL tuple needed to reconstruct the same scorer. We therefore report 24.77 as an absolute,
+pre-registered benchmark result and do not claim it is competitive, above the baseline, or comparable to entrant rankings.
+A same-scorer comparator remains a blocker for interpreting the magnitude of the transfer score.

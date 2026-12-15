@@ -50,6 +50,33 @@ def snapshot(r, llm=None):
             "llm_calls": llm.calls if llm is not None else None}
 
 
+def canonical(obj):
+    """Normalise floats before hashing. NumPy 1.x and 2.x serialise the same binary64 with different
+    trailing digits (0.42012310902164907 vs 0.4201231090216491); 12 significant digits keep every
+    decision-relevant value while removing that runtime artefact. Ints/strings/None pass through."""
+    if isinstance(obj, dict):
+        return {str(k): canonical(v) for k, v in sorted(obj.items(), key=lambda kv: str(kv[0]))}
+    if isinstance(obj, (list, tuple)):
+        return [canonical(v) for v in obj]
+    if isinstance(obj, bool) or obj is None:
+        return obj
+    if isinstance(obj, float):
+        return float(f"{obj:.12g}")
+    if isinstance(obj, int):
+        return obj
+    return str(obj)
+
+
+def digest_snapshot(snap):
+    import hashlib
+    return hashlib.sha256(json.dumps(canonical(snap), sort_keys=True, default=str).encode()).hexdigest()
+
+
+def component_hashes(snap):
+    """Per-field hashes: a future mismatch names the section that changed, not just 'trail / stats differ'."""
+    return {k: digest_snapshot(v) for k, v in snap.items()}
+
+
 def diff(a, b, path=""):
     if type(a) != type(b):
         return [f"{path}: {str(a)[:80]!r} != {str(b)[:80]!r}"]
