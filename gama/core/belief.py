@@ -18,11 +18,12 @@ from __future__ import annotations
 import copy
 import math
 from collections import defaultdict
-from typing import Dict, List
+from typing import Dict, List, Tuple
 
 import numpy as np
 
 from pipeline.calibration import belief as bd
+from data import dataset_profile as dprof
 from data.dataset_profile import PROFILE
 from pipeline.calibration.calibrated import FINGERPRINTS, LEVEL, RESIDUAL, NODE_SIGNALS, _atoms
 from pipeline.calibration.fault import SVC_SIGNALS_ALL
@@ -32,6 +33,10 @@ from gama.config import Modules
 LOAD_SIGNALS = ("svc_request_rise", "op_request_rise", "svc_cpu_rise")
 THETA_M, MM_B0, MM_W = 0.6, 0.1, 10          # M1: P(>=2 modalities corroborate | true root); background floor and prior weight
 THETA_T, ONSET_TOL = 0.9, 60.0               # onset: P(an explained entity starts no earlier than the root - 60 s | h)
+# V8 (PREREGISTRATION_V8.md): label-free dataset-native constants, active only when DATASET_PROFILE == "aiops2025".
+V8_ONSET_SCALE = 3                           # ONSET_TOL(D) = c * Delta_D, c fixed a priori
+V8_ALPHA_0, V8_ALPHA_W = 0.05, 10            # Beta prior mean and pseudo-observation weight (matches bd.BG_PRIOR_WEIGHT)
+V8_ALPHA_LO, V8_ALPHA_HI = 0.01, 0.25
 PI_MIN, PI_MAX, EM_ITERS = 0.06, 0.95, 30
 ANOM = "ANOMALY"
 SVC_CONT = [s for s, _, _ in SVC_SIGNALS_ALL] + ["op_request_rise"]
@@ -134,7 +139,10 @@ class Model:
             if h["type"] is None:
                 return bd.ALPHA_ALERT
             return bd.THETA_P if (h["entity"] == e or h["entity"] in expl.get(e, ())) else bd.ALPHA_ALERT
-        base = bd.ALPHA if o["kind"] == "cont" else bg.get((s, e in db["nodes"]), bd.ALPHA)
+        if o["kind"] == "cont":
+            base = db.get("_cont_alpha", {}).get((s, e in db["nodes"]), db.get("_cont_alpha_default", bd.ALPHA))
+        else:
+            base = bg.get((s, e in db["nodes"]), bd.ALPHA)
         if (e, s) in db.get("_load_explained", ()):              # M4: load that came from upstream
             base = max(base, bd.THETA_P)
         if s in TRACE_SIGNALS:                                   # M2: own evidence of the root (or of its node)
@@ -226,8 +234,35 @@ class Model:
         return np.log(pr)
 
 
+def cont_background(db, alpha0=V8_ALPHA_0, w=V8_ALPHA_W) -> Tuple[Dict, float]:
+    """V8 rule 2 (label-free): empirical false-alarm rate of the case's conformal continuous tests.
+
+    For each calibration pool, score every baseline pseudo-window score z against the same empirical null
+    `p = (1 + #{x in null >= z}) / (|null| + 1)` used by pipeline/calibration/fault.calibrate(); count how often
+    p <= alpha0 (k out of n), then shrink toward alpha0 with w pseudo-observations and clamp to [0.01, 0.25].
+    Returns the per-(signal, is_node) map and the default (alpha0) for signals without a pool.
+    """
+    pool_alpha = {}
+    for pool, nl in db.get("_null", {}).items():
+        nl = [float(x) for x in nl if x is not None]
+        n = len(nl)
+        if not n:
+            continue
+        k = sum(1 for z in nl if (1 + sum(1 for x in nl if x >= z)) / (n + 1) <= alpha0)
+        pool_alpha[pool] = min(max((k + w * alpha0) / (n + w), V8_ALPHA_LO), V8_ALPHA_HI)
+    by_key = {}
+    for ent, sigs in db.get("_cal", {}).items():
+        for s, r in sigs.items():
+            a = pool_alpha.get(r.get("kind_pool"))
+            if a is not None:
+                by_key[(s, ent in db["nodes"])] = a
+    return by_key, alpha0
+
+
 def infer(model: Model, db, callees, obs, alert=None) -> Dict:
     """Posterior log-probabilities over the testable hypotheses (before text probes). Mutates obs (alert) and db (_load_explained)."""
+    if PROFILE == "aiops2025":
+        db["_cont_alpha"], db["_cont_alpha_default"] = cont_background(db)
     m = model.m
     model.members = dict(db.get("memberships") or {})
     if m.typing:
@@ -272,6 +307,7 @@ def onset_loglik(H, onsets, expl) -> np.ndarray:
     """Temporal precedence: a root cause starts no later than what it causes. For h = (e*, .) with a measured onset of e*, every
     entity e that e* can explain and that has its own onset contributes THETA_T if onset_e >= onset_e* - ONSET_TOL, else 1 - THETA_T,
     against 0.5 when nothing is assumed about the order. No onset at e* (silent or unmeasured root) = neutral."""
+    tol = V8_ONSET_SCALE * dprof.DELTA_D_S if PROFILE == "aiops2025" else ONSET_TOL
     out = np.zeros(len(H))
     for i, h in enumerate(H):
         r = h["entity"]
@@ -280,7 +316,7 @@ def onset_loglik(H, onsets, expl) -> np.ndarray:
         for e, t in onsets.items():
             if e == r or r not in expl.get(e, ()):
                 continue
-            ok = t >= onsets[r] - ONSET_TOL
+            ok = t >= onsets[r] - tol
             out[i] += math.log((THETA_T if ok else 1 - THETA_T) / 0.5)
     return out
 

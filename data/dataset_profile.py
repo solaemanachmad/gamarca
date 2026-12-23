@@ -61,3 +61,6 @@ if PROFILE == "aiops2025":
         r"store_(?:up|down|low_space|slow|unhealth)_count|sockstat|snapshot_apply|region_pending|_ratio$", re.I)
     # the adapter writes the canonical OTLP status: "2" = error (Jaeger status.code != 0), "1" = ok
     TRACE_ERROR_STATUS = "2"
+    # V8-0 (PREREGISTRATION_V8.md): median positive spacing of metric timestamps in seconds, estimated label-free
+    # from parquet `time` metadata only (notebooks/v8_step0_check.ipynb -> STEP_V8_0.json).
+    DELTA_D_S = 60.0
