@@ -11,7 +11,7 @@ Test whether label-free, CPU-first Bayesian RCA (GAMA) with a **portable dataset
 | Item | Value |
 |---|---|
 | Base code PIN (ontology + evidence + tests) | `c4e7f9ba29c43c718d18b21ef7f48d6cdd9f0e26` (`gama-core-v2`); Step 1b source zip SHA `c26f835ddb898e1abc3a1aca9a2c0c2a79b04c69688c140b71d372e839853554` |
-| Final V7 code commit SHA | **pending commit on freeze** (base `5ed3ccc9f466b1a9b4f23fe6f023530d11a44bc8`; `gama/core/evidence.py` reverted to `d1abe19`, so core engine is unchanged) |
+| Final V7 code commit SHA | `408698fb98f6ae12a644c05794b438bc1e78254b` (base `5ed3ccc9f466b1a9b4f23fe6f023530d11a44bc8`; `gama/core/evidence.py` reverted to `d1abe19`, so core engine is unchanged) |
 | AIOps2025 scorer SHA-256 | `d0ccc357b3f490b4e380370729a259df548e231968b71f4034f6e097dc806c6c` (`scripts/aiops2025_score.py`) |
 | RCA100 scorer SHA-256 | `952d4931e8ed507f7cf477bba1ec217bb70a950404d85373d36837d5c6c19b0c` (`evaluation/scoring.py`) |
 | Golden regression snapshot | `tests/snapshots/gama_golden.json`, 66/66 under `PYTHONHASHSEED=0` (full `pytest -q`: 15/15) |
