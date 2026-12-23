@@ -2,7 +2,7 @@
 
 Base commit: `d1abe19` · Companion audit: `docs/aiops2025_coverage_audit.md`
 Scope: **label-free design and implementation only.** Sources are `PREREGISTRATION_AIOPS2025.md` A5, `data/aiops2025/taxonomy.py` (`DEFINITIONS`, `FINGERPRINTS`), Chaos-Mesh action semantics cited there, and the frozen signal vocabulary in `pipeline/calibration/*.py` + `gama/core/belief.py`. **No ground truth, no model run, no score opened.**
-Status: Tier A+B applied in `data/aiops2025/taxonomy.py` + `data/aiops2025_profile.py` + `gama/core/evidence.py` (gated by `PROFILE == "aiops2025"`); Tier C left unchanged. `tests/test_aiops2025_ontology.py` passes 6/6, full `pytest` 15/15, scorer files untouched. **Not yet evaluated on AIOps2025 — must be frozen in `PREREGISTRATION_V7.md` before scoring.**
+Status (superseded by Step 1b — see "Step 1b outcome" at the end): the original Tier A+B implementation was applied and passed 6/6 structural tests, but Step 1b label-free coverage showed its discriminative atoms are absent for 4 of the 5 proposed separations. **Final V7 decision:** only B1 kept; A1, A2, A3, B2 collapsed to Tier C alongside C1; derived node signals and the `gama/core/evidence.py` gate removed. Final structural tests 6/6, full `pytest` 15/15, scorer files untouched. **Not yet evaluated on AIOps2025 — `PREREGISTRATION_V7.md` must be confirmed and frozen before scoring.**
 
 ## Why this is the right lever
 
@@ -107,3 +107,18 @@ Before any of these changes is evaluated on AIOps2025, V7 must record: base comm
 ## Honest limits
 
 This design is grounded in published definitions and code semantics, not in per-case data. Step 1b (`scripts/aiops2025_audit.py` + `scripts/aiops2025_run.py --check`, both label-free, needs the Kaggle release) is still required to confirm that the proposed atoms actually occur often enough to separate the pairs; where they do not, the Tier C collapse is the honest outcome rather than a weakened `con`.
+
+## Step 1b outcome and final V7 decisions (label-free, before scoring)
+
+Kaggle run `run_f2274204-867b-469f-a471-f267c3c4ccc2` completed on 30 chronologically first cases (sorted by `(start, uuid)`), `groundtruth.jsonl` never opened. Output: `results/aiops2025/v7_check/AIOPS_V7_CHECK_obs_coverage.csv` (SHA `49d669ae...`), `PROGRESS.txt` (SHA `3f1984b6...`), `AIOPS_V7_CHECK_all.zip` (SHA `5ed8508a...`).
+
+| Tier | Pair | Proposed discriminative atoms | Observed (cases / pairs) | Final |
+|---|---|---|---|---|
+| A1 | `node_network_delay` / `node_network_loss` | `node_prop_latency`, `node_prop_error` | 10/18, **0/0** | **Tier C** — derived node signals and `evidence.py` gate removed |
+| A2 | `pod_failure` / `pod_kill` | `svc_restart_rise`, `ev_restart` | **0/0**, **0/0** | **Tier C** — no restart `sup`/`con` fabricated |
+| A3 | `cpu_stress` / `jvm-cpu-stress` | `msg_gc`, `log_gc_rise`, `svc_gc_rise` | **0/0**, **0/0**, **0/0** | **Tier C** — GC atoms removed from `jvm-cpu-stress` |
+| B1 | `jvm-latency` / `network_delay` | `msg_timeout`, `svc_net_drop`, `log_timeout_rise`, (`trace_slow_origin` shared) | **7/21**, **18/96**, 0/0, 21/21 | **Keep** — `network_delay.sup = [trace_slow_origin, msg_timeout, svc_net_drop]` |
+| B2 | `jvm-exception` / `erroneous-code` | `msg_npe`, `log_npe_rise`, `log_error_rise` | **0/0**, **0/0**, **0/0** | **Tier C** — revert to base `d1abe19` |
+| C1 | `network_loss` / `network_corrupt` | declared equivalence | n/a | **Tier C** (unchanged) |
+
+Consequences: 5 declared Tier C equivalence classes → **15 distinct fingerprint classes** out of 20 types; full-vector `decide()` reachability **14/20** (4 Tier C partners resolve to their first member; `pod_failure`/`pod_kill` are shadowed by `target_port_misconfig`, a pre-existing property of `d1abe19` documented rather than tuned away). `gama/core/evidence.py` is reverted to `d1abe19`, so the only model change relative to base is B1. Final structural tests: 6/6; full `pytest -q`: 15/15; golden regression: 66/66. All decisions are recorded in `PREREGISTRATION_V7.md`; **no scoring has been opened**.

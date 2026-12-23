@@ -8,10 +8,12 @@ absence uninformative), con (contradiction). Written without AIOps2025 labels; f
 Deviations from the A5 table, all forced by the frozen vocabulary (no signal 'msg_error' exists in the core: the log family 'error' is
 not an observation of entity_signals): jvm-exception, erroneous-code and io-fault drop 'msg_error'.
 
-V7 ontology refinement (docs/aiops2025_coverage_audit.md, docs/aiops2025_ontology_refinement_v7.md; label-free, before scoring):
-five of the six key-sharing pairs are separated with stated A5/Chaos-Mesh evidence (Tier A + B), and `network_loss` / `network_corrupt`
-remain an explicit equivalence class (Tier C, deterministic order tie-break) because the telemetry does not distinguish them. `phrase()`
-is unchanged. No RCA100 profile code is affected.
+V7 ontology refinement (docs/aiops2025_coverage_audit.md, docs/aiops2025_ontology_refinement_v7.md, PREREGISTRATION_V7.md;
+label-free, before scoring): Step 1b (30-case observation coverage, `AIOPS_V7_CHECK_obs_coverage.csv`) confirmed observed
+discriminative atoms for only ONE of the six key-sharing pairs (B1: `jvm-latency` / `network_delay`). By the pre-registered
+collapse rule, the other five pairs (A1, A2, A3, B2, C1) are declared Tier C equivalence classes with identical fingerprints
+and deterministic order tie-break; no `con` atom was fabricated and no threshold was tuned. `phrase()` is unchanged.
+No RCA100 profile code is affected.
 """
 from collections import defaultdict
 
@@ -24,67 +26,42 @@ FINGERPRINTS = {
     # resource stress (StressChaos / JVMChaos)
     "cpu_stress":            dict(key=["svc_cpu_rise"], sup=["svc_latency_rise"], con=["svc_request_rise"]),
     "memory_stress":         dict(key=["svc_mem_rise"], sup=["svc_latency_rise"], con=[]),
-    "jvm-cpu-stress":        dict(key=["svc_cpu_rise"], sup=["svc_latency_rise", "msg_gc", "log_gc_rise", "svc_gc_rise"],
-                                  con=["svc_request_rise"]),
+    "jvm-cpu-stress":        dict(key=["svc_cpu_rise"], sup=["svc_latency_rise"], con=["svc_request_rise"]),
     "jvm-gc":                dict(key=["msg_gc", "svc_gc_rise"], sup=["svc_latency_rise", "svc_cpu_rise"], con=[]),
     "jvm-latency":           dict(key=["svc_latency_rise"], sup=["trace_slow_origin"], con=["svc_cpu_rise"]),
-    "jvm-exception":         dict(key=["svc_error_rise", "http5xx"],
-                                  sup=["error_spans", "trace_err_origin", "msg_npe", "log_npe_rise", "log_error_rise"], con=[]),
+    "jvm-exception":         dict(key=["svc_error_rise", "http5xx"], sup=["error_spans", "trace_err_origin"], con=[]),
     # pod lifecycle (PodChaos)
-    "pod_failure":           dict(key=["svc_request_drop", "msg_refused"],
-                                  sup=["trace_err_origin", "http503", "svc_net_drop"], may=["svc_net_drop"],
-                                  con=["svc_cpu_rise", "svc_restart_rise", "ev_restart"]),
-    "pod_kill":              dict(key=["svc_request_drop", "msg_refused"],
-                                  sup=["trace_err_origin", "svc_restart_rise", "ev_restart"], con=[]),
+    "pod_failure":           dict(key=["svc_request_drop", "msg_refused"], sup=["trace_err_origin", "http503"], may=["svc_net_drop"],
+                                  con=["svc_cpu_rise"]),
+    "pod_kill":              dict(key=["svc_request_drop", "msg_refused"], sup=["trace_err_origin", "http503"], may=["svc_net_drop"],
+                                  con=["svc_cpu_rise"]),
     # network (NetworkChaos / DNSChaos / misconfiguration)
     "network_delay":         dict(key=["svc_latency_rise"],
-                                  sup=["trace_slow_origin", "msg_timeout", "log_timeout_rise", "svc_net_drop"], con=["svc_cpu_rise"]),
+                                  sup=["trace_slow_origin", "msg_timeout", "svc_net_drop"], con=["svc_cpu_rise"]),
     "network_loss":          dict(key=["msg_timeout", "svc_error_rise"], sup=["trace_err_origin", "svc_latency_rise"], con=["svc_cpu_rise"]),
     "network_corrupt":       dict(key=["svc_error_rise", "msg_timeout"], sup=["trace_err_origin", "svc_latency_rise"], con=["svc_cpu_rise"]),
     "dns-error":             dict(key=["msg_dns"], sup=["svc_error_rise", "trace_err_origin"], con=[]),
     "target_port_misconfig": dict(key=["msg_refused", "trace_err_origin"], sup=["svc_request_drop", "http503"], con=[]),
     # code / IO (HTTPChaos, JVMChaos, IOChaos)
-    "erroneous-code":        dict(key=["svc_error_rise", "http5xx"], sup=["error_spans", "trace_err_origin", "http5xx"], con=[]),
+    "erroneous-code":        dict(key=["svc_error_rise", "http5xx"], sup=["error_spans", "trace_err_origin"], con=[]),
     "io-fault":              dict(key=["svc_disk_rise"], sup=["svc_latency_rise"], con=[]),
     # node level
     "node_cpu":              dict(key=["node_cpu_rise"], sup=[], con=[]),
     "node_memory":           dict(key=["node_mem_rise"], sup=[], con=[]),
     "node_disk":             dict(key=["node_disk_rise"], sup=[], con=[]),
-    "node_network_delay":    dict(key=["node_net_drop", "node_net_rise"], sup=["node_prop_latency"], con=["node_cpu_rise"]),
-    "node_network_loss":     dict(key=["node_net_drop", "node_net_rise"], sup=["node_prop_error"], con=["node_cpu_rise"]),
+    "node_network_delay":    dict(key=["node_net_drop", "node_net_rise"], sup=[], con=["node_cpu_rise"]),
+    "node_network_loss":     dict(key=["node_net_drop", "node_net_rise"], sup=[], con=["node_cpu_rise"]),
 }
 
-# Tier C equivalence class: declared, not silently resolved by table order (docs/aiops2025_ontology_refinement_v7.md).
-EQUIVALENCE_CLASSES = (("network_loss", "network_corrupt"),)
-
-# A1 derived node signals: propagated hosted-service symptoms, computed label-free from the case's observations and topology.
-DERIVED_MIN_HOSTED = 2
-DERIVED_NODE_SIGNALS = ("node_prop_latency", "node_prop_error")
-
-
-def derived_node_observations(obs, db) -> list:
-    """Node-level observations aggregating propagated symptoms of hosted services (A5 / V7 Tier A).
-
-    A node's own `sup` roles can only read signals emitted at that node, so A5's prose support
-    ("latency / errors of hosted services") is materialised here as two categorical node signals.
-    Label-free: reads only observations and `db["hosts"]` (service -> hosting nodes).
-    """
-    hosted = defaultdict(list)
-    for s, ns in (db.get("hosts") or {}).items():
-        for n in ns:
-            hosted[n].append(s)
-    hold = {(o["entity"], o["signal"]) for o in obs if o.get("holds")}
-    out = []
-    for n in db.get("nodes", ()):
-        svcs = sorted(hosted.get(n, ()))
-        lat = [s for s in svcs if (s, "svc_latency_rise") in hold]
-        err = [s for s in svcs if (s, "svc_error_rise") in hold or (s, "msg_timeout") in hold]
-        out.append({"entity": n, "signal": "node_prop_latency", "holds": len(lat) >= DERIVED_MIN_HOSTED,
-                    "kind": "cat", "ev": f"{len(lat)}/{len(svcs)} hosted services with svc_latency_rise (min {DERIVED_MIN_HOSTED})"})
-        out.append({"entity": n, "signal": "node_prop_error", "holds": len(err) >= DERIVED_MIN_HOSTED,
-                    "kind": "cat", "ev": f"{len(err)}/{len(svcs)} hosted services with svc_error_rise/msg_timeout "
-                                        f"(min {DERIVED_MIN_HOSTED})"})
-    return out
+# Tier C equivalence classes: declared after Step 1b label-free coverage (PREREGISTRATION_V7.md), not silently
+# resolved by table order. Each pair has identical (key, sup, may, con); the first member wins the stable tie-break.
+EQUIVALENCE_CLASSES = (
+    ("cpu_stress", "jvm-cpu-stress"),
+    ("jvm-exception", "erroneous-code"),
+    ("network_loss", "network_corrupt"),
+    ("node_network_delay", "node_network_loss"),
+    ("pod_failure", "pod_kill"),
+)
 
 # One-line definitions shown to the LLM roles (typing shortlist, narrator, evidence-only reference arm), written like the RCA100 ones
 # (data/taxonomy.py FAULT_DEFINITIONS): from the type names and the Chaos-Mesh fault kinds only, not from any AIOps2025 case or label.

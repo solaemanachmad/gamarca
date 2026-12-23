@@ -16,7 +16,6 @@ from typing import List
 from pipeline.calibration import belief as bd
 from pipeline.calibration.calibrated import compute_signal_db
 from pipeline.calibration.fault import calibrate, new_events, unavailability, B_SPAN
-from data.dataset_profile import PROFILE
 from gama.config import Modules
 
 
@@ -29,9 +28,6 @@ def observations(db, callees, case, m: Modules, model) -> List[dict]:
         new_events(case, db, B_SPAN * (db["w1"] - db["w0"]).total_seconds())
     calibrate(db, peer=True, robust_null=False, ops_level=False, selfnorm=True, ratio=False, callees=callees)
     obs = bd.observations(db)
-    if PROFILE == "aiops2025":                    # V7 Tier A: A5's propagated hosted-service support for node network faults
-        from data.aiops2025.taxonomy import derived_node_observations
-        obs += derived_node_observations(obs, db)
     for s_, bad in unavailability(db).items():
         obs.append({"entity": s_, "signal": "svc_unavailable", "holds": bad, "kind": "cat",
                     "ev": "deployment available replicas below desired / availability below full in the window" if bad else ""})
