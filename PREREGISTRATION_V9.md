@@ -4,6 +4,8 @@
 
 Diagnostic-only extension of frozen V8. No new model score is being optimised and no inference rule is changed. This document is frozen before the V9.0 diagnostic execution and before candidate recall is computed.
 
+V9.0 implementation PIN: `40a6f4e790df5f7a660059f2ff0faa2d8c0493b6`. The parent inference code is unchanged; only AIOps-gated diagnostic serialization and a topology-distance helper used solely by the runner are added. Gates passed: full pytest 17/17 (including RCA100 golden 66/66), AIOps ontology 6/6, scorer SHA unchanged.
+
 ## Frozen parent artifacts
 
 - V8 code PIN: `f3b45a10dfe1cbf6aeaa716a5495eb185c37dc34`
@@ -56,10 +58,10 @@ No thresholds, weights, topology priors, prompts, or model constants may be sele
 
 ## 6. Gates
 
-- [ ] V9.0 code commit SHA recorded
-- [ ] RCA100 golden 66/66
-- [ ] Full pytest and AIOps ontology structural tests pass
-- [ ] Scorer SHA unchanged
+- [x] V9.0 code commit SHA recorded
+- [x] RCA100 golden 66/66
+- [x] Full pytest and AIOps ontology structural tests pass
+- [x] Scorer SHA unchanged
 - [ ] 20 shards verified, 400 unique cases, zero errors
 - [ ] Prediction identity against V8: 400/400 exact
 - [ ] Candidate recall analysis completed without changing V9.0 inference
