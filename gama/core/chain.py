@@ -60,6 +60,41 @@ def call_path(callees, hosts, alert, root, held=None):
     return ([root] + best) if best[0] != root else best
 
 
+def candidate_topology_distances(entity_rank, callees, hosts, alert):
+    """Diagnostic-only directed distance from each candidate root to the alerted service.
+
+    Service distance follows call edges. A node is one infrastructure edge above its hosted
+    services, so its distance is 1 + the shortest hosted-service distance. No path is null.
+    This function is never used by inference or ranking.
+    """
+    import networkx as nx
+    graph = nx.DiGraph()
+    for source, targets in (callees or {}).items():
+        for target in targets:
+            if source != target:
+                graph.add_edge(source, target)
+    distances = {}
+    if alert:
+        # Directed paths are root -> ... -> alert, whereas the call graph is traversed alert -> root.
+        reverse = graph.reverse(copy=False)
+        distances = nx.single_source_shortest_path_length(reverse, alert) if alert in reverse else {alert: 0}
+    hosted_services = {}
+    for service, nodes in (hosts or {}).items():
+        for node in nodes:
+            hosted_services.setdefault(node, []).append(service)
+    out = {}
+    for candidate in entity_rank or []:
+        entity = candidate.get("entity")
+        if not entity:
+            continue
+        if candidate.get("level") == "node":
+            service_distances = [distances[s] for s in hosted_services.get(entity, ()) if s in distances]
+            out[entity] = 1 + min(service_distances) if service_distances else None
+        else:
+            out[entity] = distances.get(entity)
+    return out
+
+
 RED_FAMILIES = ("request", "error", "latency")          # golden signals of a service / operation step (rate, errors, duration)
 NODE_FAMILIES = ("cpu", "mem", "disk")
 RESOURCE_WORDS = ("cpu", "mem", "disk", "thread", "gc")

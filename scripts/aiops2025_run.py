@@ -251,6 +251,14 @@ def worker_case(task_item):
             r = run_belief_llm(case, llm_client, with_belief=arm_name == "belief_llm")
 
         ans = answer(case, r)
+        trace_stats = r.retrieval_stats.get("_trace") or {}
+        entity_rank = trace_stats.get("entity_rank") or []
+        if arm_name == "gama" and not is_check:
+            from gama.core.chain import candidate_topology_distances
+            topology_distances = candidate_topology_distances(
+                entity_rank, callee_map(case.topology), trace_stats.get("hosts"), trace_stats.get("alert_service"))
+        else:
+            topology_distances = {}
         clean_row = {
             "case_id": spec["uuid"],
             "component": ans["component"],
@@ -265,6 +273,8 @@ def worker_case(task_item):
             "pipeline_time_s": r.retrieval_stats.get("total_pipeline_time_s", 0.0),
             "wall_s": round(time.time() - t0, 1),
             "peak_rss_mb": _peak_mb(),
+            "entity_rank_json": json.dumps(entity_rank, ensure_ascii=False, separators=(",", ":")),
+            "topology_distance_json": json.dumps(topology_distances, ensure_ascii=False, separators=(",", ":")),
         }
         return spec["uuid"], clean_row, ans, [], cov, None, round(time.time() - t0, 1)
     except Exception as exc:

@@ -9,6 +9,7 @@ from __future__ import annotations
 import time
 
 import config
+from data.dataset_profile import PROFILE
 from data.loader import Case, find_service_ancestor
 from pipeline.calibration.belief import PROBE_BUDGET, STOP_P
 from pipeline.metric.propagation import compute_propagation_evidence, _node_name
@@ -143,6 +144,8 @@ def run_case(case, llm, m: Modules) -> RCAResult:
         "evidence_by_bayes_factor": res.get("evidence"), "text_probes": res.get("probes"), "sensor_calls": sensor_log,
         "log_preprocessing": pre_stats, "typing": typing_trail, "call_path": path, "chain": chain,
         "grounding": {k: stats.get(k) for k in ("grounded", "numbers")}}
+    if PROFILE == "aiops2025":                              # V9 diagnostic export only; RCA100 trail stays byte-identical
+        stats["_trace"].update(entity_rank=res.get("entity_rank"), hosts=db.get("hosts"))
     ids = _ids(case.topology)
     eid = ids.get(res["entity"], res["entity"])
     stats["total_pipeline_time_s"] = round(time.time() - t0, 1)
