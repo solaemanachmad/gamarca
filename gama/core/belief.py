@@ -223,13 +223,22 @@ class Model:
         return ll, n_hold, n_abs
 
     def prior(self, H):
-        """Equal mass per entity, then per hypothesis of that entity (residual types down-weighted); h0 fixed."""
+        """Equal mass per entity, then per hypothesis of that entity (residual types down-weighted); h0 fixed.
+
+        V10 (PREREGISTRATION_V10.md): under AIOps2025 memberships, equal mass per replica family
+        (service + its pods, or a standalone service/node) instead of per entity, so K replicas do
+        not receive K times their parent service's prior share. RCA100 has no memberships and is unchanged.
+        """
         w = np.array([bd.RESIDUAL_PRIOR if h["type"] in RESIDUAL else 1.0 for h in H[:-1]])
+        if PROFILE == "aiops2025" and self.members:
+            key = lambda h: self.members.get(h["entity"], h["entity"])
+        else:
+            key = lambda h: h["entity"]
         tot = defaultdict(float)
         for h, x in zip(H[:-1], w):
-            tot[h["entity"]] += x
-        n_ent = len(tot)
-        w = np.array([x / tot[h["entity"]] / n_ent for h, x in zip(H[:-1], w)])
+            tot[key(h)] += x
+        n_grp = len(tot)
+        w = np.array([x / tot[key(h)] / n_grp for h, x in zip(H[:-1], w)])
         pr = np.append((1 - bd.H0_PRIOR) * w / max(w.sum(), 1e-12), bd.H0_PRIOR)
         return np.log(pr)
 
