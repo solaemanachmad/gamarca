@@ -189,18 +189,16 @@ def trace_table(path: str) -> pd.DataFrame:
 
 
 def log_table(path: str) -> pd.DataFrame:
-    """Lines the core reads (pipeline/fault_fingerprint._TEXT_ANY: every text family of the evidence), plus the first line of the
-    file (it dates the start of the log history). A7 amendment: equivalent input for the statistical core."""
-    from pipeline.fault_fingerprint import _TEXT_ANY
+    """All timestamped log lines, with no model-specific text filtering.
 
+    EVIDENCE-RCA needs complete logs to compare pre/post templates. Keeping the
+    full stream also removes a dependency on GAMA's fingerprint module.
+    """
     def load():
         df = pd.read_parquet(path, columns=["@timestamp", "k8_pod", "message", "k8_node_name"])
         df["ts"] = pd.to_datetime(df["@timestamp"], utc=True, errors="coerce")
         df = df.dropna(subset=["ts"]).sort_values("ts", kind="stable")
-        keep = df["message"].fillna("").str.contains(_TEXT_ANY.pattern, case=False, regex=True)
-        if len(df):
-            keep.iloc[0] = True
-        out = df[keep][["ts", "k8_pod", "message", "k8_node_name"]].copy()
+        out = df[["ts", "k8_pod", "message", "k8_node_name"]].copy()
         out["k8_pod"] = out["k8_pod"].map(_clean)
         hosting = df[["k8_pod", "k8_node_name"]].dropna().drop_duplicates()
         hosting = [(_clean(p), str(n)) for p, n in zip(hosting["k8_pod"], hosting["k8_node_name"])]
