@@ -46,6 +46,29 @@ def answers(path):
     return out
 
 
+def test_v9_diagnostic_export_runs_end_to_end(tmp_path, monkeypatch):
+    """Regression for the failed V9 shards: worker_case must import callee_map."""
+    rel = tmp_path / "release"
+    syn.write_release(str(rel))
+    monkeypatch.setenv("DATASET_PROFILE", "aiops2025")
+    monkeypatch.setenv("PYTHONHASHSEED", "0")
+    from adapters.aiops2025 import Release
+    from scripts import aiops2025_run as runner
+    release = Release(str(rel))
+    specs = release.cases()
+    windows = [(s["start"], s["end"]) for s in specs]
+    monkeypatch.setattr(runner, "_REL", release)
+    monkeypatch.setattr(runner, "_peak_mb", lambda: 1.0)  # resource is Unix-only; irrelevant to this regression
+    for spec in specs:
+        uuid, row, ans, _, _, err, _ = runner.worker_case(
+            (spec, str(rel), windows, False, "gama", "core", False, None))
+        assert err is None and ans is not None and uuid == spec["uuid"], row
+        rank = json.loads(row["entity_rank_json"])
+        distances = json.loads(row["topology_distance_json"])
+        assert len(rank) <= 5
+        assert set(distances) == {item["entity"] for item in rank}
+
+
 def main_tests(rel, tmp):
     @test
     def workers_give_the_same_answers_as_one_process():

@@ -254,7 +254,7 @@ def worker_case(task_item):
         trace_stats = r.retrieval_stats.get("_trace") or {}
         entity_rank = trace_stats.get("entity_rank") or []
         if arm_name == "gama" and not is_check:
-            from gama.core.chain import candidate_topology_distances
+            from gama.core.chain import callee_map, candidate_topology_distances
             topology_distances = candidate_topology_distances(
                 entity_rank, callee_map(case.topology), trace_stats.get("hosts"), trace_stats.get("alert_service"))
         else:
