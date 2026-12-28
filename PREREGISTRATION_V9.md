@@ -4,7 +4,9 @@
 
 Diagnostic-only extension of frozen V8. No new model score is being optimised and no inference rule is changed. This document is frozen before the V9.0 diagnostic execution and before candidate recall is computed.
 
-V9.0 implementation PIN: `40a6f4e790df5f7a660059f2ff0faa2d8c0493b6`. The parent inference code is unchanged; only AIOps-gated diagnostic serialization and a topology-distance helper used solely by the runner are added. Gates passed: full pytest 17/17 (including RCA100 golden 66/66), AIOps ontology 6/6, scorer SHA unchanged.
+V9.0 implementation PIN: `40a6f4e790df5f7a660059f2ff0faa2d8c0493b6`. The parent inference code is unchanged; only AIOps-gated diagnostic serialization and a topology-distance helper used solely by the runner are added. Gates passed before the first execution: full pytest 17/17 (including RCA100 golden 66/66), AIOps ontology 6/6, scorer SHA unchanged.
+
+Execution correction (2026-12-28): all 20 initial shards failed after inference because the diagnostic serializer called `callee_map` without importing it. No V9 prediction from that attempt is usable. Hotfix PIN `8eac399` changes only that import and adds an end-to-end runner regression test; inference, submission fields, priors, ontology, calibration, and scorer are unchanged. Re-execution gates: pytest 18/18, RCA100 golden 66/66, AIOps ontology 6/6.
 
 ## Frozen parent artifacts
 
