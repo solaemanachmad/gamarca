@@ -1,4 +1,6 @@
 import datetime as dt
+import subprocess
+import sys
 from types import SimpleNamespace
 
 import networkx as nx
@@ -8,6 +10,24 @@ from evidence_rca.retrieval import build_candidates, log_template, service_famil
 
 def obs(entity, modality, timestamp, **payload):
     return SimpleNamespace(entity_id=entity, modality=modality, timestamp=timestamp, text=payload.pop("text", ""), payload=payload)
+
+
+def test_telemetry_adapter_import_does_not_require_taxonomy():
+    """Clean-payload regression: the audit must never import inference ontology."""
+    code = '''
+import sys
+class BlockTaxonomy:
+    def find_spec(self, fullname, path=None, target=None):
+        if fullname == "data.aiops2025.taxonomy":
+            raise ModuleNotFoundError("taxonomy intentionally absent")
+sys.meta_path.insert(0, BlockTaxonomy())
+from data.aiops2025.loader import Release, AIOpsCase
+import data.aiops2025 as package
+assert package.Release is Release
+assert not any(m == "data.aiops2025.taxonomy" for m in sys.modules)
+'''
+    p = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True)
+    assert p.returncode == 0, p.stderr
 
 
 def test_alias_and_template_normalization():
