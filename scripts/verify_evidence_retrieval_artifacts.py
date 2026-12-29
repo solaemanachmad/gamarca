@@ -52,6 +52,9 @@ def main() -> None:
     ap.add_argument("--gt", required=True)
     ap.add_argument("--private-out", required=True)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--prefix", default="EVIDENCE")
+    ap.add_argument("--code", default=CODE)
+    ap.add_argument("--pin", default=PIN_PAYLOAD)
     args = ap.parse_args()
 
     zdir = Path(args.zips)
@@ -60,7 +63,7 @@ def main() -> None:
 
     merged, seen, records = [], set(), []
     for s in range(N_SHARDS):
-        name = f"EVIDENCE_s{s:02d}of20"
+        name = f"{args.prefix}_s{s:02d}of20"
         zp = zdir / f"{name}_all.zip"
         sidep = zdir / f"{name}_all.zip.sha256"
         assert zp.exists() and sidep.exists(), (name, "missing archive or sidecar")
@@ -80,8 +83,8 @@ def main() -> None:
 
             man = json.loads(z.read(f"{name}.manifest.json"))
             cp = json.loads(z.read(f"{name}.checkpoint.json"))
-            assert man["shard"] == f"{s}/20" and man["code"] == CODE, (name, "shard/code")
-            assert man["payload_sha256"] == PIN_PAYLOAD, (name, "payload PIN")
+            assert man["shard"] == f"{s}/20" and man["code"] == args.code, (name, "shard/code")
+            assert man["payload_sha256"] == args.pin, (name, "payload PIN")
             assert man["fresh"] is True and man["n_errors"] == 0 and man["errors"] == [], (name, "fresh/errors")
             assert man["n_cases"] == N_CASES, (name, "case count")
             assert cp["n_completed"] == N_CASES and cp["n_errors"] == 0 and cp["fresh"] is True, (name, "checkpoint")
@@ -111,7 +114,7 @@ def main() -> None:
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps({"n_shards": N_SHARDS, "n_cases": len(merged),
-                               "payload_sha256": PIN_PAYLOAD, "shards": records}, indent=1) + "\n")
+                               "payload_sha256": args.pin, "code": args.code, "shards": records}, indent=1) + "\n")
     print(json.dumps({"verified": True, "shards": N_SHARDS, "cases": len(merged)}))
 
 
