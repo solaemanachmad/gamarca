@@ -32,7 +32,7 @@ def main():
     df = pd.DataFrame(rows); private = Path(args.private_out); private.parent.mkdir(parents=True, exist_ok=True)
     if private.exists(): raise SystemExit(f"private output exists: {private}")
     df.to_csv(private, index=False)
-    metrics = [c for c in df.columns if "_hit@" in c]
+    metrics = [c for c in df.columns if "hit@" in c]
     summary = {"n": len(df), "target_present": int(df.target_present.sum()), "metrics": {c: int(df[c].sum()) for c in metrics},
                "by_category": {str(k): {c: int(g[c].sum()) for c in metrics} | {"n": len(g)} for k, g in df.groupby("fault_category")},
                "by_level": {str(k): {c: int(g[c].sum()) for c in metrics} | {"n": len(g)} for k, g in df.groupby("instance_type")}}

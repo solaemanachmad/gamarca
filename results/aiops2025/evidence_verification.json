@@ -1,0 +1,147 @@
+{
+ "n_shards": 20,
+ "n_cases": 400,
+ "payload_sha256": "7a842d9c2d8d1ac1d1012ad7a0599fdd64d10efb835c847e4c3742208a545108",
+ "shards": [
+  {
+   "shard": 0,
+   "zip": "EVIDENCE_s00of20_all.zip",
+   "zip_sha256": "c857c6e2d9cb727fe8e2722a224b77987fffd83de85a60d23174a9fa7ccfe775",
+   "cases": 20,
+   "wall_s": 2447.5538551807404
+  },
+  {
+   "shard": 1,
+   "zip": "EVIDENCE_s01of20_all.zip",
+   "zip_sha256": "d03bc8eef19d0d1e4fc0a409f8db8961db58531b5d3ead65436de0378a6472e2",
+   "cases": 20,
+   "wall_s": 2767.520238161087
+  },
+  {
+   "shard": 2,
+   "zip": "EVIDENCE_s02of20_all.zip",
+   "zip_sha256": "c50c3b524dd2acd145649ef255bb97e2dde2b52efd0d4026f2c8e3b639929c5f",
+   "cases": 20,
+   "wall_s": 2591.7530291080475
+  },
+  {
+   "shard": 3,
+   "zip": "EVIDENCE_s03of20_all.zip",
+   "zip_sha256": "4fab7a8d8e2ec618c93001248d62b39465d902b387b069f95448ea9fb15c715f",
+   "cases": 20,
+   "wall_s": 2152.9735991954803
+  },
+  {
+   "shard": 4,
+   "zip": "EVIDENCE_s04of20_all.zip",
+   "zip_sha256": "ca6164a50033945d91dfdd952b3f0210c354959e469d848ae11b72b915d06d1b",
+   "cases": 20,
+   "wall_s": 2442.776508331299
+  },
+  {
+   "shard": 5,
+   "zip": "EVIDENCE_s05of20_all.zip",
+   "zip_sha256": "66e8d8e88e0cc8fc386d47ecf8c73368e774946c2daf453ab685d7cc3358c508",
+   "cases": 20,
+   "wall_s": 3234.7625510692596
+  },
+  {
+   "shard": 6,
+   "zip": "EVIDENCE_s06of20_all.zip",
+   "zip_sha256": "c8396a1f52caaec14bcdb2b50f465b2a344343e95bdae9b0c2d1667249bef228",
+   "cases": 20,
+   "wall_s": 3269.5140314102173
+  },
+  {
+   "shard": 7,
+   "zip": "EVIDENCE_s07of20_all.zip",
+   "zip_sha256": "d07c7a50b8e9b4ce4d52a9032f34c473229b7a7893ca38c56a0d55904c20dbbc",
+   "cases": 20,
+   "wall_s": 2734.7263836860657
+  },
+  {
+   "shard": 8,
+   "zip": "EVIDENCE_s08of20_all.zip",
+   "zip_sha256": "b34f1a26a1fe747425cd843eed0b6b0b496c1f96b4939b0da0770a251018b41c",
+   "cases": 20,
+   "wall_s": 2024.1777250766754
+  },
+  {
+   "shard": 9,
+   "zip": "EVIDENCE_s09of20_all.zip",
+   "zip_sha256": "cd94da7eca2d880b9ca6201c2943a065907293cbd0cd904b91d58a26287c257d",
+   "cases": 20,
+   "wall_s": 1981.697452545166
+  },
+  {
+   "shard": 10,
+   "zip": "EVIDENCE_s10of20_all.zip",
+   "zip_sha256": "2d34d2c9ae6359e59a42532ecd5e81fd17bd03e44d56523932433a211edd28e0",
+   "cases": 20,
+   "wall_s": 2432.690213918686
+  },
+  {
+   "shard": 11,
+   "zip": "EVIDENCE_s11of20_all.zip",
+   "zip_sha256": "b8eab32646fbdf9a9621e8c155c27c57945728470ed79321a508617f58b9f1c4",
+   "cases": 20,
+   "wall_s": 2778.03111577034
+  },
+  {
+   "shard": 12,
+   "zip": "EVIDENCE_s12of20_all.zip",
+   "zip_sha256": "94e253bebca9e6ff08416f6ccc74ee71c7812b3f41ee27360ef9ae4fa915914d",
+   "cases": 20,
+   "wall_s": 2725.784382581711
+  },
+  {
+   "shard": 13,
+   "zip": "EVIDENCE_s13of20_all.zip",
+   "zip_sha256": "afdf01d2b51ebdcf5072b4f22f487bb93dedcb171f7d430fb1c1235ed13877d2",
+   "cases": 20,
+   "wall_s": 2537.9037384986877
+  },
+  {
+   "shard": 14,
+   "zip": "EVIDENCE_s14of20_all.zip",
+   "zip_sha256": "76da6f1d2fd4dba65ef8820e5b0561cb9fb234b90fe3d2fbab510b8d891b09db",
+   "cases": 20,
+   "wall_s": 2432.171378850937
+  },
+  {
+   "shard": 15,
+   "zip": "EVIDENCE_s15of20_all.zip",
+   "zip_sha256": "f10fbc8275f2c58dca9b1cf3b070702907eee1136594cd010f6b100413a078eb",
+   "cases": 20,
+   "wall_s": 2614.0271604061127
+  },
+  {
+   "shard": 16,
+   "zip": "EVIDENCE_s16of20_all.zip",
+   "zip_sha256": "7d1c73f93ffb96dc0b318e11184cf291b09e20508b3cc6b1a4523a7bc1025b2c",
+   "cases": 20,
+   "wall_s": 2491.2309930324554
+  },
+  {
+   "shard": 17,
+   "zip": "EVIDENCE_s17of20_all.zip",
+   "zip_sha256": "a749ca29ee28d1c9e04a64b7b9e59e20a377dd2d641dec90703cefad48c62722",
+   "cases": 20,
+   "wall_s": 2863.2133238315582
+  },
+  {
+   "shard": 18,
+   "zip": "EVIDENCE_s18of20_all.zip",
+   "zip_sha256": "3c4ded8e634bdb0196d83ef772266163fdb8cc2f3f2455320b451ca1a1800fd1",
+   "cases": 20,
+   "wall_s": 2182.5004498958588
+  },
+  {
+   "shard": 19,
+   "zip": "EVIDENCE_s19of20_all.zip",
+   "zip_sha256": "1d3e1d3a27e6e8f55e860d352e39253ee99cdaafcd0fd905cbf4350a0bc1ddae",
+   "cases": 20,
+   "wall_s": 2804.0586495399475
+  }
+ ]
+}
