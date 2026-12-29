@@ -18,13 +18,17 @@ def test_telemetry_adapter_import_does_not_require_taxonomy():
 import sys
 class BlockTaxonomy:
     def find_spec(self, fullname, path=None, target=None):
-        if fullname == "data.aiops2025.taxonomy":
+        if fullname in {"data.aiops2025.taxonomy", "data.rca100.taxonomy"}:
             raise ModuleNotFoundError("taxonomy intentionally absent")
 sys.meta_path.insert(0, BlockTaxonomy())
 from data.aiops2025.loader import Release, AIOpsCase
 import data.aiops2025 as package
 assert package.Release is Release
-assert not any(m == "data.aiops2025.taxonomy" for m in sys.modules)
+from data.loader import build_name_index
+assert callable(build_name_index)
+import data.rca100 as rca_package
+assert rca_package.Case is not None
+assert not any(m.endswith(".taxonomy") for m in sys.modules)
 '''
     p = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True)
     assert p.returncode == 0, p.stderr
