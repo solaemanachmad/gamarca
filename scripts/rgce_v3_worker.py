@@ -73,7 +73,8 @@ def main():
             t0 = time.time()
             try:
                 if spec[0] == "aiops2025":
-                    case = spec[1].AIOpsCase(spec[1], spec[2])
+                    from data.aiops2025.loader import AIOpsCase
+                    case = AIOpsCase(spec[1], spec[2])
                     cid = spec[2]["uuid"]
                 else:
                     case = __import__("data.rca100.loader", fromlist=["Case"]).Case(spec[2], cases_dir=spec[1])
