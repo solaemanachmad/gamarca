@@ -1,0 +1,148 @@
+{
+ "n_shards": 20,
+ "n_cases": 400,
+ "payload_sha256": "a4d4a9a1c1e130a6f44684775169efe310ff793c108279f879faf36a13aace96",
+ "code": "evidence-rca-v2",
+ "shards": [
+  {
+   "shard": 0,
+   "zip": "EVIDENCEV2_s00of20_all.zip",
+   "zip_sha256": "3db4525dcfc999326c5ef9b233400d372f61a2dfc6be6ca9b3953d317a6d65ff",
+   "cases": 20,
+   "wall_s": 2537.9335327148438
+  },
+  {
+   "shard": 1,
+   "zip": "EVIDENCEV2_s01of20_all.zip",
+   "zip_sha256": "d2ab601caf41682fd6e5a5958ab8eee65ff61857340e33a033f15b34ab9625c2",
+   "cases": 20,
+   "wall_s": 2660.8738005161285
+  },
+  {
+   "shard": 2,
+   "zip": "EVIDENCEV2_s02of20_all.zip",
+   "zip_sha256": "993f87536653c79ad2324333634b45d3e28c98ede1f787d787036bdd433a3082",
+   "cases": 20,
+   "wall_s": 3030.0844128131866
+  },
+  {
+   "shard": 3,
+   "zip": "EVIDENCEV2_s03of20_all.zip",
+   "zip_sha256": "dc08ab66fd1cf0fef8401930d91edbecd3e61328085425bfca1500560612e823",
+   "cases": 20,
+   "wall_s": 2309.5864934921265
+  },
+  {
+   "shard": 4,
+   "zip": "EVIDENCEV2_s04of20_all.zip",
+   "zip_sha256": "d9d25e784861a486b1704c6cb8362183a4b6d706679bf3f20023b429b5b2cb07",
+   "cases": 20,
+   "wall_s": 2309.6995375156403
+  },
+  {
+   "shard": 5,
+   "zip": "EVIDENCEV2_s05of20_all.zip",
+   "zip_sha256": "eaefd95de91ee242c8ee424014f4f7f83758a8ead893bbf61a15f533bc32c159",
+   "cases": 20,
+   "wall_s": 3139.023908138275
+  },
+  {
+   "shard": 6,
+   "zip": "EVIDENCEV2_s06of20_all.zip",
+   "zip_sha256": "c07022846837e17f16dc92bf7ecc69fdf4502f71c6bb0a3db89bcc20141b4fbd",
+   "cases": 20,
+   "wall_s": 3186.884131193161
+  },
+  {
+   "shard": 7,
+   "zip": "EVIDENCEV2_s07of20_all.zip",
+   "zip_sha256": "a171cacc952e3b19f65cd20cd7c13b1a6e595c8142e60dc99e6985f9e79bcaf9",
+   "cases": 20,
+   "wall_s": 2729.4486417770386
+  },
+  {
+   "shard": 8,
+   "zip": "EVIDENCEV2_s08of20_all.zip",
+   "zip_sha256": "134d9ccee5b8b244ce80408130f519448333378a0c1e5370337f96711f93c018",
+   "cases": 20,
+   "wall_s": 1596.9840114116669
+  },
+  {
+   "shard": 9,
+   "zip": "EVIDENCEV2_s09of20_all.zip",
+   "zip_sha256": "5735162e711e9892290bd5cd292a3cd6e990d57a900af867a4a1d4606722097a",
+   "cases": 20,
+   "wall_s": 1955.445621728897
+  },
+  {
+   "shard": 10,
+   "zip": "EVIDENCEV2_s10of20_all.zip",
+   "zip_sha256": "4089bcd32fd65680b6221c05b39253fba25f66a956ca55a9a0f84d58959a8bb2",
+   "cases": 20,
+   "wall_s": 2386.977160692215
+  },
+  {
+   "shard": 11,
+   "zip": "EVIDENCEV2_s11of20_all.zip",
+   "zip_sha256": "62c6a08491cf9497c8d4059b6b9c31964aa61e6c3e08a6a9f12bccd3858ef7f0",
+   "cases": 20,
+   "wall_s": 2769.435898542404
+  },
+  {
+   "shard": 12,
+   "zip": "EVIDENCEV2_s12of20_all.zip",
+   "zip_sha256": "a4d2c7e277a915ed91673bc03769ce9ce92468be5234233ac0ef0c9edc899c3f",
+   "cases": 20,
+   "wall_s": 2654.793286085129
+  },
+  {
+   "shard": 13,
+   "zip": "EVIDENCEV2_s13of20_all.zip",
+   "zip_sha256": "33e1e93354cc11415d39d2489f31dea8c3235bf37719284c781b1b9930ae3552",
+   "cases": 20,
+   "wall_s": 2495.331547021866
+  },
+  {
+   "shard": 14,
+   "zip": "EVIDENCEV2_s14of20_all.zip",
+   "zip_sha256": "21af10437087102101c89ca1fd10b7bb8d01bd921236f3d4ebc9c8f76d24e550",
+   "cases": 20,
+   "wall_s": 2436.113466978073
+  },
+  {
+   "shard": 15,
+   "zip": "EVIDENCEV2_s15of20_all.zip",
+   "zip_sha256": "33fd6cd422120042b910eefb60719c0350356aaea4a4af36068a245bf9276e6f",
+   "cases": 20,
+   "wall_s": 2503.85111284256
+  },
+  {
+   "shard": 16,
+   "zip": "EVIDENCEV2_s16of20_all.zip",
+   "zip_sha256": "339692b87a1120cc5dbf3e0c100f2fb807424acd2b41f1fee5ac740fa2f49bc6",
+   "cases": 20,
+   "wall_s": 2504.0218682289124
+  },
+  {
+   "shard": 17,
+   "zip": "EVIDENCEV2_s17of20_all.zip",
+   "zip_sha256": "37060e1e921d34cc61a3012cb8d1e904f1a0bc061e3d53358eceb9e3d39d9269",
+   "cases": 20,
+   "wall_s": 3000.167912721634
+  },
+  {
+   "shard": 18,
+   "zip": "EVIDENCEV2_s18of20_all.zip",
+   "zip_sha256": "8f681beea1dff98945b6c24cafb5fa9afcb857e43520c71b2fdbda350d040db3",
+   "cases": 20,
+   "wall_s": 2875.5460624694824
+  },
+  {
+   "shard": 19,
+   "zip": "EVIDENCEV2_s19of20_all.zip",
+   "zip_sha256": "fdd4b9f27cde9ff30c2850f804a13cd85bf9340ad2697d613716b900a4ec52dc",
+   "cases": 20,
+   "wall_s": 2716.7666931152344
+  }
+ ]
+}
